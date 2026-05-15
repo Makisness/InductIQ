@@ -183,5 +183,6 @@ cython_debug/
 #misc
 3-run_average_graph.py
 
+#HDL
 _build
 .DS_Store
