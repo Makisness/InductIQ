@@ -14,9 +14,11 @@ localparam int unsigned DDS_PHASE_W = 28;
 
 typedef longint unsigned u64_t;
 
+// verilator lint_off WIDTHEXPAND
 localparam u64_t FREQ_WORD_CALC =
     ((u64_t'(DDS_FREQUENCY_HZ) * (64'd1 << DDS_PHASE_W)) + (DDS_MCLK_HZ / 2))
     / DDS_MCLK_HZ;
+// verilator lint_on WIDTHEXPAND
 
 localparam logic [27:0] FREQ_WORD = FREQ_WORD_CALC[27:0];
 

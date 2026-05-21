@@ -1,3 +1,4 @@
+`include "Packages/inductiq_types.svh"
 module top(
     input  clk_25mhz,
 
@@ -150,6 +151,15 @@ lia_test_wave (
     .Q_o(test_wave_Q),
     .done_o(lia_test_wave_done)
 );
+
+iq_record_t iq_record;
+
+always_comb begin
+iq_record.channel_id = 2'b00;
+iq_record.freq_index = 8'b0;
+iq_record.I = test_wave_I;
+iq_record.Q = test_wave_Q;
+end
 /////
 
 //////

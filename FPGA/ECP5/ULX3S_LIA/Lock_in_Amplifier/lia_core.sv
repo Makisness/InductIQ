@@ -9,7 +9,7 @@ module lia_core
     input  logic [15:0] sine_i,   //EXPECT: SIGNED
     input  logic [15:0] cosine_i, //EXPECT: SIGNED
     input  logic [11:0] sample_i, //EXPECT: SIGNED
-    output logic [31a:0] I_o,
+    output logic [31:0] I_o,
     output logic [31:0] Q_o,
     output logic done_o
 );
