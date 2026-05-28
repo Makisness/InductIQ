@@ -16,6 +16,14 @@ VL_ATTR_COLD void Vtop___024root___eval_triggers__stl(Vtop___024root* vlSelf) {
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
     vlSelfRef.__VstlTriggered.setBit(0U, (IData)(vlSelfRef.__VstlFirstIteration));
+    vlSelfRef.__VstlTriggered.setBit(1U, ((IData)(vlSelfRef.lia_top__DOT__packetizer__DOT__crc_calculation__DOT__crc16_o) 
+                                          != (IData)(vlSelfRef.__Vtrigprevexpr___TOP__lia_top__DOT__packetizer__DOT__crc_calculation__DOT__crc16_o__0)));
+    vlSelfRef.__Vtrigprevexpr___TOP__lia_top__DOT__packetizer__DOT__crc_calculation__DOT__crc16_o__0 
+        = vlSelfRef.lia_top__DOT__packetizer__DOT__crc_calculation__DOT__crc16_o;
+    if (VL_UNLIKELY(((1U & (~ (IData)(vlSelfRef.__VstlDidInit)))))) {
+        vlSelfRef.__VstlDidInit = 1U;
+        vlSelfRef.__VstlTriggered.setBit(1U, 1U);
+    }
 #ifdef VL_DEBUG
     if (VL_UNLIKELY(vlSymsp->_vm_contextp__->debug())) {
         Vtop___024root___dump_triggers__stl(vlSelf);

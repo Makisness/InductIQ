@@ -5,11 +5,12 @@ module uart_fifo_tx#(
     input  logic clk_i,
     input  logic rst_n_i,
 
+    input logic byte_valid_i,
     input  logic [7:0] fifo_rdata_i,
     input  logic fifo_empty_i,
     output logic fifo_rd_en_o,
 
-    output tx_o //ftdi_rxd
+    output logic tx_o //ftdi_rxd
 );
   // Assumes first-word fall-through FIFO:
   // fifo_rdata_i is valid whenever fifo_empty_i == 0.
@@ -30,7 +31,7 @@ module uart_fifo_tx#(
       .i_Tx_DV   (tx_dv),
       .i_Tx_Byte (tx_byte),
       .o_Tx_Active(tx_active),
-      .o_Tx_Serial(ftdi_rxd),
+      .o_Tx_Serial(tx_o),
       .o_Tx_Done (tx_done)
   );
 
@@ -65,7 +66,7 @@ always_comb begin
 
     case (state_q)
         ST_IDLE: begin
-            if (!fifo_empty_i) begin
+            if (!fifo_empty_i && byte_valid_i) begin
                 tx_byte_d    = fifo_rdata_i;
                 fifo_rd_en_o = 1'b1;
                 state_d      = ST_SEND;

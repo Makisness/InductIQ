@@ -7,7 +7,7 @@ ST_SEND = 1
 ST_WAIT_ACK = 2
 ST_DONE = 3
 
-PACKET_LEN = 12
+PACKET_LEN = 20
 class PacketReplayBus:
     def __init__(self,dut):
         self.dut = dut
@@ -18,18 +18,15 @@ class PacketReplayBus:
         self.dut.ack_i.value = 0
         self.dut.nack_i.value = 0
         await RisingEdge(self.dut.clk_i)
+    
+    async def write_packet(self,packet):
+        assert self.dut.state_q.value == ST_COLLECT
 
-    async def write_byte(self,byte):
-        self.dut.byte_i.value = byte
+        self.dut.packet_i.value = packet
         self.dut.wr_en_i.value = 1
         await RisingEdge(self.dut.clk_i)
         self.dut.wr_en_i.value = 0
         await RisingEdge(self.dut.clk_i)
-    
-    async def write_packet(self,packet):
-        assert self.dut.state_q.value == 0 #can only write during ST_COLLECT
-        for byte in packet:
-            await self.write_byte(byte)
             
     async def pop_byte(self):
         self.dut.rd_en_i.value = 1
@@ -50,7 +47,7 @@ class PacketReplayBus:
         assert self.dut.state_q == ST_SEND
 
         for byte_idx in range(PACKET_LEN):
-            assert self.dut.byte_o == expected_packet[byte_idx]
+            assert self.dut.byte_o.value == expected_packet[byte_idx]
             await self.pop_byte()
 
     async def expect_wait_ack(self):
@@ -91,7 +88,7 @@ class PacketReplayBus:
         self.dut.tx_en_i.value = 0
         self.dut.ack_i.value = 0
         self.dut.nack_i.value = 0
-        self.dut.byte_i.value = 0
+        self.dut.packet_i.value = 0
         self.dut.wr_en_i.value = 0
         self.dut.rd_en_i.value = 0
 
@@ -115,18 +112,21 @@ async def nack_resend_ack_packet(bus, packet):
 
 @cocotb.test()
 async def one_packet_test(dut):
-    clock = Clock(dut.clk_i, 10, units = "ns")
+    clock = Clock(dut.clk_i, 12.5, units = "ns")
     cocotb.start_soon(clock.start())
 
     bus = PacketReplayBus(dut)
 
-    await bus.reset_dut()           #initial reset
-
-    for i in range(12):             
-        await bus.write_byte(i)     #write  packet
-
+    await bus.reset_dut()    
+           #initial reset
     assert dut.state_q.value == ST_COLLECT
     
+    packet = 0
+    for byte in range(PACKET_LEN):
+        packet = (packet << 8) + byte
+    
+    await bus.write_packet(packet)
+
     dut.tx_en_i.value = 1
 
     await RisingEdge(dut.clk_i)
@@ -136,12 +136,12 @@ async def one_packet_test(dut):
 
     await FallingEdge(dut.clk_i)
 
-    for i in range(12):
+    for i in range(PACKET_LEN):
         assert dut.byte_valid_o.value == 1
         assert dut.byte_o.value == i
 
         await bus.pop_byte()
-    
+
     await RisingEdge(dut.clk_i)
 
     assert dut.state_q.value == ST_WAIT_ACK
@@ -154,7 +154,7 @@ async def one_packet_test(dut):
 
     assert dut.state_q.value == ST_SEND
 
-    for i in range(12):
+    for i in range(PACKET_LEN):
         assert dut.byte_valid_o.value == 1
         assert dut.byte_o.value == i
 
@@ -182,21 +182,22 @@ async def ten_packet_test(dut):
 
     await bus.reset_dut()
 
-    test_packets = []
-    #Packets and bytes sent will each be unique for strong testing
+    write_packets = [] #List(int) each int is a 200 bit packed vector that writes the entire packet to the buffer at once.   (used for preforming writes)
+    read_packets = [] #List(List(int)) This is a buffer of packets, each packet contains a byte, each byte is just a number. (used for testing reads)
     for packet_depth in range(10):
-        packet = []
+        packet = 0
+        t_packet = []
         for byte in range(PACKET_LEN):
-            byte_data = (packet_depth << 4) + byte #first 4 bits are packet id, last 4 bits are byte id
-            packet.append(byte_data)
+            packet = (packet << 8) + byte #stuffing each byte into a single large bit vector
+            t_packet.append(byte)
 
-        test_packets.append(packet)
+        read_packets.append(t_packet)
+        write_packets.append(packet)
         await bus.write_packet(packet)
         
-    
     await bus.start_transmit()
 
-    for packet in test_packets:
+    for packet in read_packets:
         await nack_resend_ack_packet(bus,packet)
     
     assert dut.state_q.value == ST_DONE

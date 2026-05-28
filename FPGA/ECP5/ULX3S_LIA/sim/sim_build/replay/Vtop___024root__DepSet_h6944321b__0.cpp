@@ -27,7 +27,16 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
     vlSelfRef.packet_replay_buffer__DOT__tx_en_i = vlSelfRef.tx_en_i;
     vlSelfRef.packet_replay_buffer__DOT__ack_i = vlSelfRef.ack_i;
     vlSelfRef.packet_replay_buffer__DOT__nack_i = vlSelfRef.nack_i;
-    vlSelfRef.packet_replay_buffer__DOT__byte_i = vlSelfRef.byte_i;
+    vlSelfRef.packet_replay_buffer__DOT__packet_i[0U] 
+        = vlSelfRef.packet_i[0U];
+    vlSelfRef.packet_replay_buffer__DOT__packet_i[1U] 
+        = vlSelfRef.packet_i[1U];
+    vlSelfRef.packet_replay_buffer__DOT__packet_i[2U] 
+        = vlSelfRef.packet_i[2U];
+    vlSelfRef.packet_replay_buffer__DOT__packet_i[3U] 
+        = vlSelfRef.packet_i[3U];
+    vlSelfRef.packet_replay_buffer__DOT__packet_i[4U] 
+        = vlSelfRef.packet_i[4U];
     vlSelfRef.packet_replay_buffer__DOT__wr_en_i = vlSelfRef.wr_en_i;
     vlSelfRef.packet_replay_buffer__DOT__rd_en_i = vlSelfRef.rd_en_i;
     vlSelfRef.packet_replay_buffer__DOT__byte_valid_o = 0U;
@@ -35,7 +44,7 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
     vlSelfRef.packet_replay_buffer__DOT__done_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__byte_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__packet_end_ptr_w 
-        = (0x7ffU & ((IData)(0xbU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
+        = (0xfffU & ((IData)(0x13U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
     vlSelfRef.packet_replay_buffer__DOT__packet_last_byte_w 
         = ((IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q) 
            == (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_end_ptr_w));
@@ -44,7 +53,7 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
     vlSelfRef.packet_replay_buffer__DOT__read_fire_w 
         = ((IData)(vlSelfRef.rd_en_i) & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__empty_w)));
     vlSelfRef.packet_replay_buffer__DOT__empty_o = vlSelfRef.packet_replay_buffer__DOT__empty_w;
-    vlSelfRef.packet_replay_buffer__DOT__full_w = (0x5f4U 
+    vlSelfRef.packet_replay_buffer__DOT__full_w = (0x9ecU 
                                                    == (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q));
     vlSelfRef.packet_replay_buffer__DOT__write_fire_w 
         = ((IData)(vlSelfRef.wr_en_i) & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__full_w)));
@@ -71,7 +80,7 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
                   >> 1U)))) {
         if ((1U & (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q))) {
             vlSelfRef.packet_replay_buffer__DOT__byte_o 
-                = ((0x5f3U >= (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q))
+                = ((0x9ebU >= (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q))
                     ? vlSelfRef.packet_replay_buffer__DOT__buffer
                    [vlSelfRef.packet_replay_buffer__DOT__read_ptr_q]
                     : 0U);
@@ -84,7 +93,7 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
         if ((1U & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q)))) {
             if (vlSelfRef.packet_replay_buffer__DOT__write_fire_w) {
                 vlSelfRef.packet_replay_buffer__DOT__write_ptr_d 
-                    = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                    = (0xfffU & ((IData)(0x14U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
             }
         }
     } else {
@@ -105,13 +114,13 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
         if ((1U & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q)))) {
             if (vlSelfRef.ack_i) {
                 vlSelfRef.packet_replay_buffer__DOT__byte_count_d 
-                    = (0x7ffU & ((IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q) 
-                                 - (IData)(0xcU)));
+                    = (0xfffU & ((IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q) 
+                                 - (IData)(0x14U)));
                 if ((0U == (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_d))) {
                     vlSelfRef.packet_replay_buffer__DOT__state_d = 3U;
                 } else {
                     vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_d 
-                        = (0x7ffU & ((IData)(0xcU) 
+                        = (0xfffU & ((IData)(0x14U) 
                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
                     vlSelfRef.packet_replay_buffer__DOT__read_ptr_d 
                         = vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_d;
@@ -130,13 +139,13 @@ VL_INLINE_OPT void Vtop___024root___ico_sequent__TOP__0(Vtop___024root* vlSelf) 
                 vlSelfRef.packet_replay_buffer__DOT__state_d = 2U;
             } else {
                 vlSelfRef.packet_replay_buffer__DOT__read_ptr_d 
-                    = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q)));
+                    = (0xfffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q)));
             }
         }
     } else {
         if (vlSelfRef.packet_replay_buffer__DOT__write_fire_w) {
             vlSelfRef.packet_replay_buffer__DOT__byte_count_d 
-                = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q)));
+                = (0xfffU & ((IData)(0x14U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q)));
         }
         if (vlSelfRef.tx_en_i) {
             vlSelfRef.packet_replay_buffer__DOT__state_d = 1U;
@@ -186,22 +195,366 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
     // Init
     CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v0;
     __VdlyVal__packet_replay_buffer__DOT__buffer__v0 = 0;
-    SData/*10:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v0;
     __VdlyDim0__packet_replay_buffer__DOT__buffer__v0 = 0;
     CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v0;
     __VdlySet__packet_replay_buffer__DOT__buffer__v0 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v1;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v1 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v1;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v1 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v1;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v1 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v2;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v2 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v2;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v2 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v2;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v2 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v3;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v3 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v3;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v3 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v3;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v3 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v4;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v4 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v4;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v4 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v4;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v4 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v5;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v5 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v5;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v5 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v5;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v5 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v6;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v6 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v6;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v6 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v6;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v6 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v7;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v7 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v7;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v7 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v7;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v7 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v8;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v8 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v8;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v8 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v8;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v8 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v9;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v9 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v9;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v9 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v9;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v9 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v10;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v10 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v10;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v10 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v10;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v10 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v11;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v11 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v11;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v11 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v11;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v11 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v12;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v12 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v12;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v12 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v12;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v12 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v13;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v13 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v13;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v13 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v13;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v13 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v14;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v14 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v14;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v14 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v14;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v14 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v15;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v15 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v15;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v15 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v15;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v15 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v16;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v16 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v16;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v16 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v16;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v16 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v17;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v17 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v17;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v17 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v17;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v17 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v18;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v18 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v18;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v18 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v18;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v18 = 0;
+    CData/*7:0*/ __VdlyVal__packet_replay_buffer__DOT__buffer__v19;
+    __VdlyVal__packet_replay_buffer__DOT__buffer__v19 = 0;
+    SData/*11:0*/ __VdlyDim0__packet_replay_buffer__DOT__buffer__v19;
+    __VdlyDim0__packet_replay_buffer__DOT__buffer__v19 = 0;
+    CData/*0:0*/ __VdlySet__packet_replay_buffer__DOT__buffer__v19;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v19 = 0;
     // Body
     __VdlySet__packet_replay_buffer__DOT__buffer__v0 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v1 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v2 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v3 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v4 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v5 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v6 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v7 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v8 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v9 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v10 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v11 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v12 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v13 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v14 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v15 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v16 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v17 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v18 = 0U;
+    __VdlySet__packet_replay_buffer__DOT__buffer__v19 = 0U;
     if ((1U & (~ (IData)(vlSelfRef.rst_i)))) {
         if (vlSelfRef.packet_replay_buffer__DOT__write_fire_w) {
-            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h130b79e0__0 
-                = vlSelfRef.byte_i;
-            if ((0x5f3U >= (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))) {
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 1U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 2U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 3U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 4U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 5U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 6U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 7U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 8U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 9U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xaU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xbU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xcU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xdU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xeU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0xfU;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0x10U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0x11U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0x12U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0x13U;
+            vlSelfRef.packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0x14U;
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (vlSelfRef.packet_i[4U] >> 0x18U);
+            if ((0x9ebU >= (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))) {
                 __VdlyVal__packet_replay_buffer__DOT__buffer__v0 
-                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h130b79e0__0;
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
                 __VdlyDim0__packet_replay_buffer__DOT__buffer__v0 
                     = vlSelfRef.packet_replay_buffer__DOT__write_ptr_q;
                 __VdlySet__packet_replay_buffer__DOT__buffer__v0 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[4U] 
+                            >> 0x10U));
+            if ((0x9ebU >= (0xfffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v1 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v1 
+                    = (0xfffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v1 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[4U] 
+                            >> 8U));
+            if ((0x9ebU >= (0xfffU & ((IData)(2U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v2 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v2 
+                    = (0xfffU & ((IData)(2U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v2 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & vlSelfRef.packet_i[4U]);
+            if ((0x9ebU >= (0xfffU & ((IData)(3U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v3 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v3 
+                    = (0xfffU & ((IData)(3U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v3 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (vlSelfRef.packet_i[3U] >> 0x18U);
+            if ((0x9ebU >= (0xfffU & ((IData)(4U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v4 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v4 
+                    = (0xfffU & ((IData)(4U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v4 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[3U] 
+                            >> 0x10U));
+            if ((0x9ebU >= (0xfffU & ((IData)(5U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v5 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v5 
+                    = (0xfffU & ((IData)(5U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v5 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[3U] 
+                            >> 8U));
+            if ((0x9ebU >= (0xfffU & ((IData)(6U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v6 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v6 
+                    = (0xfffU & ((IData)(6U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v6 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & vlSelfRef.packet_i[3U]);
+            if ((0x9ebU >= (0xfffU & ((IData)(7U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v7 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v7 
+                    = (0xfffU & ((IData)(7U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v7 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (vlSelfRef.packet_i[2U] >> 0x18U);
+            if ((0x9ebU >= (0xfffU & ((IData)(8U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v8 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v8 
+                    = (0xfffU & ((IData)(8U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v8 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[2U] 
+                            >> 0x10U));
+            if ((0x9ebU >= (0xfffU & ((IData)(9U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v9 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v9 
+                    = (0xfffU & ((IData)(9U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v9 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[2U] 
+                            >> 8U));
+            if ((0x9ebU >= (0xfffU & ((IData)(0xaU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v10 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v10 
+                    = (0xfffU & ((IData)(0xaU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v10 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & vlSelfRef.packet_i[2U]);
+            if ((0x9ebU >= (0xfffU & ((IData)(0xbU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v11 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v11 
+                    = (0xfffU & ((IData)(0xbU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v11 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (vlSelfRef.packet_i[1U] >> 0x18U);
+            if ((0x9ebU >= (0xfffU & ((IData)(0xcU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v12 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v12 
+                    = (0xfffU & ((IData)(0xcU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v12 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[1U] 
+                            >> 0x10U));
+            if ((0x9ebU >= (0xfffU & ((IData)(0xdU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v13 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v13 
+                    = (0xfffU & ((IData)(0xdU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v13 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[1U] 
+                            >> 8U));
+            if ((0x9ebU >= (0xfffU & ((IData)(0xeU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v14 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v14 
+                    = (0xfffU & ((IData)(0xeU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v14 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & vlSelfRef.packet_i[1U]);
+            if ((0x9ebU >= (0xfffU & ((IData)(0xfU) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v15 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v15 
+                    = (0xfffU & ((IData)(0xfU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v15 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (vlSelfRef.packet_i[0U] >> 0x18U);
+            if ((0x9ebU >= (0xfffU & ((IData)(0x10U) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v16 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v16 
+                    = (0xfffU & ((IData)(0x10U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v16 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[0U] 
+                            >> 0x10U));
+            if ((0x9ebU >= (0xfffU & ((IData)(0x11U) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v17 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v17 
+                    = (0xfffU & ((IData)(0x11U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v17 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & (vlSelfRef.packet_i[0U] 
+                            >> 8U));
+            if ((0x9ebU >= (0xfffU & ((IData)(0x12U) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v18 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v18 
+                    = (0xfffU & ((IData)(0x12U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v18 = 1U;
+            }
+            vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 
+                = (0xffU & vlSelfRef.packet_i[0U]);
+            if ((0x9ebU >= (0xfffU & ((IData)(0x13U) 
+                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q))))) {
+                __VdlyVal__packet_replay_buffer__DOT__buffer__v19 
+                    = vlSelfRef.packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0;
+                __VdlyDim0__packet_replay_buffer__DOT__buffer__v19 
+                    = (0xfffU & ((IData)(0x13U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                __VdlySet__packet_replay_buffer__DOT__buffer__v19 = 1U;
             }
         }
     }
@@ -227,12 +580,88 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
         vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v0] 
             = __VdlyVal__packet_replay_buffer__DOT__buffer__v0;
     }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v1) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v1] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v1;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v2) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v2] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v2;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v3) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v3] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v3;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v4) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v4] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v4;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v5) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v5] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v5;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v6) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v6] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v6;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v7) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v7] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v7;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v8) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v8] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v8;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v9) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v9] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v9;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v10) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v10] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v10;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v11) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v11] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v11;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v12) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v12] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v12;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v13) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v13] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v13;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v14) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v14] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v14;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v15) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v15] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v15;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v16) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v16] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v16;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v17) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v17] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v17;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v18) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v18] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v18;
+    }
+    if (__VdlySet__packet_replay_buffer__DOT__buffer__v19) {
+        vlSelfRef.packet_replay_buffer__DOT__buffer[__VdlyDim0__packet_replay_buffer__DOT__buffer__v19] 
+            = __VdlyVal__packet_replay_buffer__DOT__buffer__v19;
+    }
     vlSelfRef.packet_replay_buffer__DOT__byte_valid_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__wait_ack_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__done_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__byte_o = 0U;
     vlSelfRef.packet_replay_buffer__DOT__packet_end_ptr_w 
-        = (0x7ffU & ((IData)(0xbU) + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
+        = (0xfffU & ((IData)(0x13U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
     vlSelfRef.packet_replay_buffer__DOT__packet_last_byte_w 
         = ((IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q) 
            == (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_end_ptr_w));
@@ -241,7 +670,7 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
     vlSelfRef.packet_replay_buffer__DOT__read_fire_w 
         = ((IData)(vlSelfRef.rd_en_i) & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__empty_w)));
     vlSelfRef.packet_replay_buffer__DOT__empty_o = vlSelfRef.packet_replay_buffer__DOT__empty_w;
-    vlSelfRef.packet_replay_buffer__DOT__full_w = (0x5f4U 
+    vlSelfRef.packet_replay_buffer__DOT__full_w = (0x9ecU 
                                                    == (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q));
     vlSelfRef.packet_replay_buffer__DOT__write_fire_w 
         = ((IData)(vlSelfRef.wr_en_i) & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__full_w)));
@@ -268,7 +697,7 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
                   >> 1U)))) {
         if ((1U & (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q))) {
             vlSelfRef.packet_replay_buffer__DOT__byte_o 
-                = ((0x5f3U >= (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q))
+                = ((0x9ebU >= (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q))
                     ? vlSelfRef.packet_replay_buffer__DOT__buffer
                    [vlSelfRef.packet_replay_buffer__DOT__read_ptr_q]
                     : 0U);
@@ -288,13 +717,13 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
         if ((1U & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q)))) {
             if (vlSelfRef.ack_i) {
                 vlSelfRef.packet_replay_buffer__DOT__byte_count_d 
-                    = (0x7ffU & ((IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q) 
-                                 - (IData)(0xcU)));
+                    = (0xfffU & ((IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q) 
+                                 - (IData)(0x14U)));
                 if ((0U == (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_d))) {
                     vlSelfRef.packet_replay_buffer__DOT__state_d = 3U;
                 } else {
                     vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_d 
-                        = (0x7ffU & ((IData)(0xcU) 
+                        = (0xfffU & ((IData)(0x14U) 
                                      + (IData)(vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_q)));
                     vlSelfRef.packet_replay_buffer__DOT__read_ptr_d 
                         = vlSelfRef.packet_replay_buffer__DOT__packet_start_ptr_d;
@@ -313,13 +742,13 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
                 vlSelfRef.packet_replay_buffer__DOT__state_d = 2U;
             } else {
                 vlSelfRef.packet_replay_buffer__DOT__read_ptr_d 
-                    = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q)));
+                    = (0xfffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__read_ptr_q)));
             }
         }
     } else {
         if (vlSelfRef.packet_replay_buffer__DOT__write_fire_w) {
             vlSelfRef.packet_replay_buffer__DOT__byte_count_d 
-                = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q)));
+                = (0xfffU & ((IData)(0x14U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__byte_count_q)));
         }
         if (vlSelfRef.tx_en_i) {
             vlSelfRef.packet_replay_buffer__DOT__state_d = 1U;
@@ -332,7 +761,7 @@ VL_INLINE_OPT void Vtop___024root___nba_sequent__TOP__0(Vtop___024root* vlSelf) 
         if ((1U & (~ (IData)(vlSelfRef.packet_replay_buffer__DOT__state_q)))) {
             if (vlSelfRef.packet_replay_buffer__DOT__write_fire_w) {
                 vlSelfRef.packet_replay_buffer__DOT__write_ptr_d 
-                    = (0x7ffU & ((IData)(1U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
+                    = (0xfffU & ((IData)(0x14U) + (IData)(vlSelfRef.packet_replay_buffer__DOT__write_ptr_q)));
             }
         }
     }

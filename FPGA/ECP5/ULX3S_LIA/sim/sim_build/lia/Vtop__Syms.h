@@ -31,8 +31,15 @@ class alignas(VL_CACHE_LINE_BYTES)Vtop__Syms final : public VerilatedSyms {
 
     // SCOPE NAMES
     VerilatedScope __Vscope_TOP;
-    VerilatedScope __Vscope_iq_crc16_ccitt;
-    VerilatedScope __Vscope_iq_crc16_ccitt__unnamedblk2;
+    VerilatedScope __Vscope_lia_top;
+    VerilatedScope __Vscope_lia_top__cos;
+    VerilatedScope __Vscope_lia_top__lia;
+    VerilatedScope __Vscope_lia_top__packetizer;
+    VerilatedScope __Vscope_lia_top__packetizer__crc_calculation;
+    VerilatedScope __Vscope_lia_top__packetizer__crc_calculation__unnamedblk2;
+    VerilatedScope __Vscope_lia_top__replay_buffer;
+    VerilatedScope __Vscope_lia_top__replay_buffer__unnamedblk1;
+    VerilatedScope __Vscope_lia_top__sin;
 
     // SCOPE HIERARCHY
     VerilatedHierarchy __Vhier;

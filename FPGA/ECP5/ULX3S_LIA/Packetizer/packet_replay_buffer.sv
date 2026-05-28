@@ -1,6 +1,6 @@
 module packet_replay_buffer #(
     parameter int PACKET_D = 127,
-    parameter int PACKET_LEN = 12
+    parameter int PACKET_LEN = 20
 ) (
     input logic clk_i,
     input logic rst_i,
@@ -10,7 +10,7 @@ module packet_replay_buffer #(
     input logic ack_i,
     input logic nack_i,
 
-    input logic [7:0] byte_i,
+    input logic [PACKET_W-1:0] packet_i,
     output logic [7:0] byte_o,
 
     input logic wr_en_i,
@@ -28,7 +28,7 @@ module packet_replay_buffer #(
 //Data collection (write) and data transport (read) will never happen on the same cycle. This sensor has 2 phases, measure -> transmit.
 //This buffer will be written to during the measurement phase then read from during the transmit phase. (tx_en represents this state)
 
-
+localparam int PACKET_W = PACKET_LEN * 8;
 localparam int BUFF_D = PACKET_D * PACKET_LEN;
 
 localparam int ADDR_W = $clog2(BUFF_D);
@@ -89,7 +89,13 @@ always_ff @(posedge clk_i)begin
         packet_start_ptr_q <= packet_start_ptr_d;
 
         if(write_fire_w) begin
-            buffer[write_ptr_q] <= byte_i;
+            for (int i = 0; i < PACKET_LEN; i++) begin
+
+                /* verilator lint_off WIDTHEXPAND */
+                buffer[write_ptr_q + i] <= packet_i[(PACKET_W-1) - (8*i) -: 8];
+                /* verilator lint_on WIDTHEXPAND */
+
+            end
         end
 
     end
@@ -117,8 +123,8 @@ always_comb begin
 
         ST_COLLECT: begin
             if(write_fire_w) begin
-                write_ptr_d = write_ptr_q + 1;
-                byte_count_d = byte_count_q + 1;
+                write_ptr_d = write_ptr_q + ADDR_W'(PACKET_LEN);
+                byte_count_d = byte_count_q + COUNT_W'(PACKET_LEN);
             end
             if(tx_en_i)
                 state_d = ST_SEND;

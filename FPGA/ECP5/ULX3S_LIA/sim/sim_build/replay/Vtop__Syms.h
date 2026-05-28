@@ -32,6 +32,7 @@ class alignas(VL_CACHE_LINE_BYTES)Vtop__Syms final : public VerilatedSyms {
     // SCOPE NAMES
     VerilatedScope __Vscope_TOP;
     VerilatedScope __Vscope_packet_replay_buffer;
+    VerilatedScope __Vscope_packet_replay_buffer__unnamedblk1;
 
     // SCOPE HIERARCHY
     VerilatedHierarchy __Vhier;

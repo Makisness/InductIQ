@@ -14,7 +14,6 @@ Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)
     , tx_en_i{vlSymsp->TOP.tx_en_i}
     , ack_i{vlSymsp->TOP.ack_i}
     , nack_i{vlSymsp->TOP.nack_i}
-    , byte_i{vlSymsp->TOP.byte_i}
     , byte_o{vlSymsp->TOP.byte_o}
     , wr_en_i{vlSymsp->TOP.wr_en_i}
     , rd_en_i{vlSymsp->TOP.rd_en_i}
@@ -23,6 +22,7 @@ Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)
     , byte_valid_o{vlSymsp->TOP.byte_valid_o}
     , wait_ack_o{vlSymsp->TOP.wait_ack_o}
     , done_o{vlSymsp->TOP.done_o}
+    , packet_i{vlSymsp->TOP.packet_i}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

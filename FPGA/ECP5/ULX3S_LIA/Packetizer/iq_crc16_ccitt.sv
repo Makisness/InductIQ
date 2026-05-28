@@ -3,7 +3,9 @@ module iq_crc16_ccitt #(
     PACKET_DATA_LEN = 18
 ) (
     input  logic [PACKET_DATA_W-1 :0] packet_data_i,
+    /* verilator lint_off UNOPTFLAT */
     output logic [15:0] crc16_o
+    /* verilator lint_on UNOPTFLAT */
 );
 
 logic [15:0] CRC_POLYNOMIAL = 16'h1021;

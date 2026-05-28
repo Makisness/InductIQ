@@ -1,4 +1,3 @@
-`include "Packages/inductiq_types.svh"
 module top(
     input  clk_25mhz,
 
@@ -14,7 +13,8 @@ module top(
     input  ftdi_txden,
 
     input [6:0] btn,
-    output [20:18] gp
+    output [20:18] gp,
+    output [7:0] led
 );
 
 localparam FREQUENCY_MILLIHERTZ = 20_000_000;
@@ -43,6 +43,38 @@ debouncer #(
     .button_in(~btn[0]),
     .button_out(db_rst)
 );
+
+debouncer #(
+    .CLK_RATE(CLK_RATE),
+    .DEBOUNCE_TIME_MS(10)
+) db_nack (
+    .clk(clk_80mhz),
+    .rst_n(pll_locked),
+    .button_in(btn[3]),
+    .button_out(nack_db)
+);
+logic nack_db;
+debouncer #(
+    .CLK_RATE(CLK_RATE),
+    .DEBOUNCE_TIME_MS(10)
+) db_ack (
+    .clk(clk_80mhz),
+    .rst_n(pll_locked),
+    .button_in(btn[4]),
+    .button_out(ack_db)
+);
+logic ack_db;
+
+debouncer #(
+    .CLK_RATE(CLK_RATE),
+    .DEBOUNCE_TIME_MS(10)
+) db_tx (
+    .clk(clk_80mhz),
+    .rst_n(pll_locked),
+    .button_in(btn[1]),
+    .button_out(tx_db)
+);
+logic tx_db;
 /////
 
 /////
@@ -68,7 +100,7 @@ adc (
 /////
 
 /////
-//REFERENCE WAVE GENERATION
+//REFERENCE WAVE GENERATION //CRITICAL PATH!
 dds_manager #(
     .DDS_FREQUENCY_HZ(FREQUENCY_HZ)
 ) ddsmanager (
@@ -78,32 +110,6 @@ dds_manager #(
     .dds_fsync_o(gp[20]),
     .dds_sclk_o(gp[19]),
     .dds_sdata_o(gp[18])
-);
-/////
-
-/////
-//REFERENCE WAVES
-logic signed [15:0] sine_nco_sample;
-logic signed [15:0] cosine_nco_sample;
-
-NCO #(
-    .FREQUENCY(FREQUENCY_MILLIHERTZ), //mHz
-    .CLK_RATE(CLK_RATE)
-) 
-sine_nco (
-    .i_clk(clk_80mhz),
-    .en_cos(1'b0),
-    .nco_out(sine_nco_sample)
-);
-
-NCO #(
-    .FREQUENCY(FREQUENCY_MILLIHERTZ), //mHz
-    .CLK_RATE(CLK_RATE)
-) 
-cosine_nco (
-    .i_clk(clk_80mhz),
-    .en_cos(1'b1),
-    .nco_out(cosine_nco_sample)
 );
 /////
 
@@ -121,63 +127,74 @@ begin
 end
 
 adc_bias_remove #(
-    .BIAS_VOLTS(0.325),
+    .BIAS_MV(1000),
     .ADC_BIT_W(12),
-    .ADC_V_REF(3.3)
+    .ADC_VREF_MV(3300) 
 ) test_wave (
-    .clk_i(clk_80mhz),
     .sample_valid_i(channel0_valid),
     .sample_i(channel0_sample),
     .sample_centered_o(centered_channel0),
     .overflow_o(channel0_overflow)
 );
-//////
 
-/////
-//LOCK-IN AMPLIFIER
-logic [31:0] test_wave_I;
-logic [31:0] test_wave_Q;
-logic lia_test_wave_done;
+//LIA + PACKETIZER + BUFFER
+logic rd_en;
+logic ack;
+logic nack;
+logic wait_ack;
+logic byte_valid;
+logic lia_done;
+logic [7:0] tx_byte;
+logic measure_done;
+logic buffer_empty;
 
-lia_core #()
-lia_test_wave (
+lia_top lia_packet_buff (
+    .freq_idx_i(8'b0),
     .clk_i(clk_80mhz),
     .rst_i(db_rst),
-    .channel_sample_valid_i(channel0_valid),
-    .sine_i(sine_nco_sample),
-    .cosine_i(cosine_nco_sample),
-    .sample_i(channel0_sample),
-    .I_o(test_wave_I),
-    .Q_o(test_wave_Q),
-    .done_o(lia_test_wave_done)
+    .sample_i(centered_channel0),
+    .sample_valid_i(channel0_valid),
+    .tx_en_i(tx_en),
+    .rd_en_i(rd_en),
+    .ack_i(ack_db),
+    .nack_i(nack_db),
+    .wait_ack_o(wait_ack),
+    .byte_valid_o(byte_valid),
+    .tx_byte_o(tx_byte),
+    .done_o(lia_done),
+    .measure_done_o(measure_done),
+    .buffer_empty_o(buffer_empty)
 );
-
-iq_record_t iq_record;
-
-always_comb begin
-iq_record.channel_id = 2'b00;
-iq_record.freq_index = 8'b0;
-iq_record.I = test_wave_I;
-iq_record.Q = test_wave_Q;
+logic tx_btn_prev;
+always_ff @(posedge clk_80mhz) begin
+    if(db_rst) begin
+        tx_en <= 1'b0;
+    end else begin
+        tx_btn_prev <= tx_db;
+        if(tx_btn_prev == 1 && tx_db == 0) begin
+            tx_en <= 1'b1;
+        end
+    end
 end
-/////
 
 //////
 //UART TO COMPUTER
-logic uart_done;
-
-uart_manager uart(
-    .clk_80mhz(clk_80mhz),
-    .channel(adc_channel[1:0]),
-    .data(adc_sample),
-    .data_valid(pll_locked),
-    .enable(pll_locked),
-    .start(sample_valid),
-    .done(uart_done),
-    .ftdi_rxd(ftdi_rxd),
-    .ftdi_txd(ftdi_txd)
+uart_fifo_tx #(
+    .CLK_RATE(CLK_RATE),
+    .BAUD_RATE(230_400)
+) fifo_tx (
+    .clk_i(clk_80mhz),
+    .rst_n_i(~db_rst),
+    .fifo_rdata_i(tx_byte),
+    .byte_valid_i(byte_valid),
+    .fifo_empty_i(buffer_empty),
+    .fifo_rd_en_o(rd_en),
+    .tx_o(ftdi_rxd)
 );
-/////
-
-
+//DEBUG LEDS
+assign led[0] = lia_done;
+assign led[1] = measure_done;
+assign led[2] = wait_ack;
+assign led[3] = tx_en;
+assign led[7:4] ='0;
 endmodule

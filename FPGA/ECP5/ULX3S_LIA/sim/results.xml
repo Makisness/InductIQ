@@ -1,6 +1,6 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
-    <property name="random_seed" value="1779390831" />
-    <testcase name="do_nothing" classname="tests.test_iq_crc16_ccitt" file="/Users/nickleinberger/Desktop/Nick_Leinberger/The_Knowledge_Of_The_Universe/Projects/Portfolio/Mixed_Signal/InductIQ/FPGA/ECP5/ULX3S_LIA/sim/tests/test_iq_crc16_ccitt.py" lineno="4" time="0.0003459453582763672" sim_time_ns="1.001" ratio_time="2893.5205403170226" />
+    <property name="random_seed" value="1779893002" />
+    <testcase name="lia_test" classname="tests.test_lia_top" file="/Users/nickleinberger/Desktop/Nick_Leinberger/The_Knowledge_Of_The_Universe/Projects/Portfolio/Mixed_Signal/InductIQ/FPGA/ECP5/ULX3S_LIA/sim/tests/test_lia_top.py" lineno="15" time="4.110600233078003" sim_time_ns="819562.501" ratio_time="199377.81699251122" />
   </testsuite>
 </testsuites>

@@ -156,7 +156,7 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->tx_en_i = VL_RAND_RESET_I(1);
     vlSelf->ack_i = VL_RAND_RESET_I(1);
     vlSelf->nack_i = VL_RAND_RESET_I(1);
-    vlSelf->byte_i = VL_RAND_RESET_I(8);
+    VL_RAND_RESET_W(160, vlSelf->packet_i);
     vlSelf->byte_o = VL_RAND_RESET_I(8);
     vlSelf->wr_en_i = VL_RAND_RESET_I(1);
     vlSelf->rd_en_i = VL_RAND_RESET_I(1);
@@ -170,7 +170,7 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->packet_replay_buffer__DOT__tx_en_i = VL_RAND_RESET_I(1);
     vlSelf->packet_replay_buffer__DOT__ack_i = VL_RAND_RESET_I(1);
     vlSelf->packet_replay_buffer__DOT__nack_i = VL_RAND_RESET_I(1);
-    vlSelf->packet_replay_buffer__DOT__byte_i = VL_RAND_RESET_I(8);
+    VL_RAND_RESET_W(160, vlSelf->packet_replay_buffer__DOT__packet_i);
     vlSelf->packet_replay_buffer__DOT__byte_o = VL_RAND_RESET_I(8);
     vlSelf->packet_replay_buffer__DOT__wr_en_i = VL_RAND_RESET_I(1);
     vlSelf->packet_replay_buffer__DOT__rd_en_i = VL_RAND_RESET_I(1);
@@ -185,20 +185,21 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->packet_replay_buffer__DOT__packet_last_byte_w = VL_RAND_RESET_I(1);
     vlSelf->packet_replay_buffer__DOT__read_fire_w = VL_RAND_RESET_I(1);
     vlSelf->packet_replay_buffer__DOT__write_fire_w = VL_RAND_RESET_I(1);
-    vlSelf->packet_replay_buffer__DOT__byte_count_q = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__byte_count_d = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__read_ptr_q = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__read_ptr_d = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__write_ptr_q = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__write_ptr_d = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__packet_start_ptr_q = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__packet_start_ptr_d = VL_RAND_RESET_I(11);
-    vlSelf->packet_replay_buffer__DOT__packet_end_ptr_w = VL_RAND_RESET_I(11);
-    for (int __Vi0 = 0; __Vi0 < 1524; ++__Vi0) {
+    vlSelf->packet_replay_buffer__DOT__byte_count_q = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__byte_count_d = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__read_ptr_q = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__read_ptr_d = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__write_ptr_q = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__write_ptr_d = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__packet_start_ptr_q = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__packet_start_ptr_d = VL_RAND_RESET_I(12);
+    vlSelf->packet_replay_buffer__DOT__packet_end_ptr_w = VL_RAND_RESET_I(12);
+    for (int __Vi0 = 0; __Vi0 < 2540; ++__Vi0) {
         vlSelf->packet_replay_buffer__DOT__buffer[__Vi0] = VL_RAND_RESET_I(8);
     }
     vlSelf->packet_replay_buffer__DOT__state_q = VL_RAND_RESET_I(2);
     vlSelf->packet_replay_buffer__DOT__state_d = VL_RAND_RESET_I(2);
-    vlSelf->packet_replay_buffer__DOT____Vlvbound_h130b79e0__0 = VL_RAND_RESET_I(8);
+    vlSelf->packet_replay_buffer__DOT__unnamedblk1__DOT__i = 0;
+    vlSelf->packet_replay_buffer__DOT____Vlvbound_h2bfe3f6a__0 = VL_RAND_RESET_I(8);
     vlSelf->__Vtrigprevexpr___TOP__clk_i__0 = VL_RAND_RESET_I(1);
 }

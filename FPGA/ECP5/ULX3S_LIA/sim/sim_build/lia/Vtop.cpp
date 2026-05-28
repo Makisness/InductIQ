@@ -9,8 +9,11 @@
 Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)
     : VerilatedModel{*_vcontextp__}
     , vlSymsp{new Vtop__Syms(contextp(), _vcname__, this)}
-    , crc16_o{vlSymsp->TOP.crc16_o}
-    , packet_data_i{vlSymsp->TOP.packet_data_i}
+    , clk_i{vlSymsp->TOP.clk_i}
+    , freq_idx{vlSymsp->TOP.freq_idx}
+    , rst_i{vlSymsp->TOP.rst_i}
+    , sample_valid_i{vlSymsp->TOP.sample_valid_i}
+    , sample_i{vlSymsp->TOP.sample_i}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

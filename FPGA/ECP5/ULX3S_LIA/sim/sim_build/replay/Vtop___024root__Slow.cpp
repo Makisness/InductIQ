@@ -9,6 +9,7 @@
 // Parameter definitions for Vtop___024root
 constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__PACKET_D;
 constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__PACKET_LEN;
+constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__PACKET_W;
 constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__BUFF_D;
 constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__ADDR_W;
 constexpr IData/*31:0*/ Vtop___024root::packet_replay_buffer__DOT__COUNT_W;

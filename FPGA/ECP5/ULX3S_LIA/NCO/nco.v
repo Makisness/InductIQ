@@ -1,4 +1,3 @@
-
 module NCO #(
     parameter FREQUENCY = 1_000_000,  //mHz 1000Hz
     parameter CLK_RATE  = 80_000_000
@@ -13,7 +12,7 @@ module NCO #(
 
   //Load sine values into BRAM
   reg [15:0] sine_lut[0:255];
-  initial $readmemh("NCO/quarter_sine_lut_Q1_15.mem", sine_lut);
+  initial $readmemh("../NCO/quarter_sine_lut_Q1_15.mem", sine_lut);
 
   //phase accumulator 10.22 
   reg [31:0] accumulator = '0;
