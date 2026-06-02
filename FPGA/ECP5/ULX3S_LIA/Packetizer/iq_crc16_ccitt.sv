@@ -1,4 +1,5 @@
 //packet contract: 20 total bytes, 18 data bytes, 2 crc bytes
+//CRC16 - CCITT-FALSE
 module iq_crc16_ccitt #(
     PACKET_DATA_LEN = 18
 ) (

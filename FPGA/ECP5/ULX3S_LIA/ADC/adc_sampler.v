@@ -1,4 +1,5 @@
-module adc_manager #(
+//NEEDS REFACTOR - OLD STYLE
+module adc_sampler #(
     parameter ACTIVE_CHANNELS = 3
 ) (
     input clk_80mhz,

@@ -1,6 +1,5 @@
 module uart_fifo_tx#(
-    parameter int CLK_RATE  = 80_000_000,
-    parameter int BAUD_RATE = 230_400
+    parameter int CLKS_PER_BIT = 347
 )(
     input  logic clk_i,
     input  logic rst_n_i,
@@ -16,7 +15,6 @@ module uart_fifo_tx#(
   // fifo_rdata_i is valid whenever fifo_empty_i == 0.
   // fifo_rd_en_o consumes the current byte.
 
-  localparam int CLKS_PER_BIT = CLK_RATE / BAUD_RATE;  //347 @ 80MHz
 
   logic       tx_dv;
   logic [7:0] tx_byte;

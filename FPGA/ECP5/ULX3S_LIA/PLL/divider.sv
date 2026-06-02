@@ -3,7 +3,6 @@ module divider_80_to_x#(
 )(
     input  clk_i,
     input  rst_i,
-    input  pll_locked_i,
     output clk_o
 );
 
@@ -13,9 +12,11 @@ module divider_80_to_x#(
   localparam integer SYS_CLK_HZ = 80_000_000;
   localparam integer HALF_PERIOD = SYS_CLK_HZ / (2 * TARGET_CLK_HZ);
 
-  assign rst_80mhz = rst_i || !pll_locked_i;
+  assign rst_80mhz = rst_i;
+
   reg [5:0] counter = '0;
-  always @(posedge clk_i) begin
+
+  always_ff @(posedge clk_i) begin
     if (rst_80mhz) begin
       counter <= '0;
     end else begin

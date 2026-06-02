@@ -1,4 +1,4 @@
-module top(
+module top_old(
     input  clk_25mhz,
 
     input  adc_miso,
@@ -30,6 +30,17 @@ pll_25_to_80 upll (
     .clk_80mhz(clk_80mhz),
     .locked(pll_locked)
 ); 
+
+logic uart_valid_debug;
+uart_rx_manager #(
+    .PACKET_LEN(5)
+) rx_manager (
+    .clk_i(clk_80mhz),
+    .rdata_i(ftdi_txd),
+    .rst_i(db_rst),
+    .crc_valid_o(uart_valid_debug),
+    .tx_o(ftdi_rxd)
+);
 
 /////
 //RESET BUTTON AND DEBOUNCER
@@ -147,6 +158,7 @@ logic lia_done;
 logic [7:0] tx_byte;
 logic measure_done;
 logic buffer_empty;
+logic tx_en;
 
 lia_top lia_packet_buff (
     .freq_idx_i(8'b0),
@@ -165,6 +177,8 @@ lia_top lia_packet_buff (
     .measure_done_o(measure_done),
     .buffer_empty_o(buffer_empty)
 );
+///////////
+//Manually transition to transmit mode
 logic tx_btn_prev;
 always_ff @(posedge clk_80mhz) begin
     if(db_rst) begin
@@ -176,25 +190,29 @@ always_ff @(posedge clk_80mhz) begin
         end
     end
 end
-
 //////
-//UART TO COMPUTER
-uart_fifo_tx #(
-    .CLK_RATE(CLK_RATE),
-    .BAUD_RATE(230_400)
-) fifo_tx (
-    .clk_i(clk_80mhz),
-    .rst_n_i(~db_rst),
-    .fifo_rdata_i(tx_byte),
-    .byte_valid_i(byte_valid),
-    .fifo_empty_i(buffer_empty),
-    .fifo_rd_en_o(rd_en),
-    .tx_o(ftdi_rxd)
-);
+
+// //UART TO COMPUTER
+// uart_fifo_tx #(
+//     .CLK_RATE(CLK_RATE),
+//     .BAUD_RATE(230_400)
+// ) fifo_tx (
+//     .clk_i(clk_80mhz),
+//     .rst_n_i(~db_rst),
+//     .fifo_rdata_i(tx_byte),
+//     .byte_valid_i(byte_valid),
+//     .fifo_empty_i(buffer_empty),
+//     .fifo_rd_en_o(rd_en),
+//     .tx_o(ftdi_rxd)
+// );
+// ///////
+
+
 //DEBUG LEDS
 assign led[0] = lia_done;
 assign led[1] = measure_done;
 assign led[2] = wait_ack;
 assign led[3] = tx_en;
-assign led[7:4] ='0;
+assign led[6:4] ='0;
+assign led[7] = uart_valid_debug;
 endmodule

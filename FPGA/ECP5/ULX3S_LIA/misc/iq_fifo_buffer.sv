@@ -5,7 +5,7 @@ module iq_fifo_buffer #(
     input logic clk_i,
     input logic rst_i,
 
-    input logic [DATA_W-1:0] data_i,
+    input logic  [DATA_W-1:0] data_i,
     output logic [DATA_W-1:0] data_o,
 
     input logic wr_en_i,
@@ -33,7 +33,7 @@ always_comb begin
     empty = (count == 0);
 
     read_fire  =  (rd_en_i && !empty);
-    write_fire = (wr_en_i && !full);
+    write_fire =  (wr_en_i && !full);
     full_o     = full;
     empty_o    = empty;
 end
