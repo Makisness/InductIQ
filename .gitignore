@@ -136,6 +136,9 @@ ENV/
 env.bak/
 venv.bak/
 
+# VSCODE
+.vscode/
+
 # Spyder project settings
 .spyderproject
 .spyproject
@@ -186,3 +189,4 @@ cython_debug/
 #HDL
 _build
 .DS_Store
+hdl/tb/sim/sim_build/
