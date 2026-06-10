@@ -1,107 +1,117 @@
 module dds_spi_master (
-    input clk_i,  //expect 2MHz (1Mhz sclk output)
-    input rst_i,
-    input start_i,
-    input [15:0] tx_word_i,
+    input  logic        clk_i,
+    input  logic        rst_i,
+    input  logic        spi_tick_i,
+    input  logic        start_i,
+    input  logic [15:0] tx_word_i,
 
-    output busy_o,
-    output done_o,
-    output sclk_o,
-    output sdata_o,
-    output cs_n_o
+    output logic        busy_o,
+    output logic        done_o,
+    output logic        sclk_o,
+    output logic        sdata_o,
+    output logic        cs_n_o
 );
-// CPOL = 1 CPHA = 0 (MODE 2 SPI)
 
-  logic [3:0] bit_cnt;
-  logic [15:0] tx_latched;
-  logic done;
-  logic cs_n;
-  logic sdata;
-  logic sclk;
-  logic busy;
+    // AD9833-style SPI:
+    // CPOL = 1, CPHA = 0
+    // SCLK idles high.
+    // Data is valid before falling edge.
+    // AD9833 samples data on falling edge.
 
-  localparam s_SPI_IDLE = 0;
-  localparam s_SPI_ASSERT_CS = 1;
-  localparam s_SPI_TRANSFER = 2;
-  localparam s_SPI_DONE = 3;
+    typedef enum logic [1:0] {
+        ST_IDLE,
+        ST_TRANSFER,
+        ST_DONE
+    } state_t;
 
-  logic [1:0] STATE = s_SPI_IDLE;
+    state_t state_q;
 
-  always_ff @(posedge clk_i) begin
-    if (rst_i) begin
-      STATE        <= s_SPI_IDLE;
-      bit_cnt    <= 4'd0;
-      tx_latched <= 16'd0;
-      done       <= 1'b0;
-      cs_n       <= 1'b1;
-      sdata       <= 1'b0;
-      sclk       <= 1'b1;
-      busy       <= 1'b0;
-    end else begin
+    logic [15:0] tx_latched_q;
+    logic [3:0]  bit_cnt_q;
 
-      case (STATE)
-        //IDLE
-        s_SPI_IDLE: begin
-          sclk <= 1'b1;
-          cs_n <= 1'b1;
-          done <= 1'b0;
-          busy <= 1'b0;
+    always_ff @(posedge clk_i or posedge rst_i) begin
+        if (rst_i) begin
+            state_q      <= ST_IDLE;
+            tx_latched_q <= 16'd0;
+            bit_cnt_q    <= 4'd0;
 
-          if (start_i) begin
-            tx_latched <= tx_word_i;
-            STATE <= s_SPI_ASSERT_CS;
+            cs_n_o       <= 1'b1;
+            sclk_o       <= 1'b1;
+            sdata_o      <= 1'b0;
+            busy_o       <= 1'b0;
+            done_o       <= 1'b0;
+        end else begin
+            // done_o is a clean one-clock pulse in the 80 MHz domain.
+            done_o <= 1'b0;
 
-            //INIT
-            sdata <= tx_word_i[15];
-            bit_cnt <= 4'd15;
-            done <= 1'b0;
-            busy <= 1'b1;
-          end
+            case (state_q)
+
+                ST_IDLE: begin
+                    cs_n_o <= 1'b1;
+                    sclk_o <= 1'b1;
+                    busy_o <= 1'b0;
+
+                    // IMPORTANT:
+                    // start_i is sampled every 80 MHz clock,
+                    // not only on spi_tick_i.
+                    if (start_i) begin
+                        tx_latched_q <= tx_word_i;
+                        bit_cnt_q    <= 4'd15;
+
+                        cs_n_o       <= 1'b0;
+                        sclk_o       <= 1'b1;
+                        sdata_o      <= tx_word_i[15];
+                        busy_o       <= 1'b1;
+
+                        state_q      <= ST_TRANSFER;
+                    end
+                end
+
+                ST_TRANSFER: begin
+                    busy_o <= 1'b1;
+                    cs_n_o <= 1'b0;
+
+                    if (spi_tick_i) begin
+
+                        // SCLK high -> low:
+                        // falling edge; AD9833 samples current data bit.
+                        if (sclk_o == 1'b1) begin
+                            sclk_o <= 1'b0;
+                        end
+
+                        // SCLK low -> high:
+                        // rising edge; prepare next data bit.
+                        else begin
+                            sclk_o <= 1'b1;
+
+                            if (bit_cnt_q == 4'd0) begin
+                                state_q <= ST_DONE;
+                            end else begin
+                                bit_cnt_q <= bit_cnt_q - 1'b1;
+                                sdata_o   <= tx_latched_q[bit_cnt_q - 1'b1];
+                            end
+                        end
+                    end
+                end
+
+                ST_DONE: begin
+                    // Wait until a tick so CS deassertion stays aligned
+                    // to the SPI waveform.
+                    if (spi_tick_i) begin
+                        cs_n_o  <= 1'b1;
+                        sclk_o  <= 1'b1;
+                        busy_o  <= 1'b0;
+                        done_o  <= 1'b1;
+                        state_q <= ST_IDLE;
+                    end
+                end
+
+                default: begin
+                    state_q <= ST_IDLE;
+                end
+
+            endcase
         end
-
-        //ASSERT CS
-        s_SPI_ASSERT_CS: begin
-          sclk <= 1'b1;
-          cs_n <= 1'b0;
-          busy <= 1'b1;
-          STATE  <= s_SPI_TRANSFER;
-        end
-
-        s_SPI_TRANSFER: 
-        begin
-          busy <= 1'b1;
-          cs_n <= 1'b0;
-
-          sclk <= ~sclk;
-
-          if(sclk == 1'b0)
-          begin
-            if (bit_cnt == 0) STATE <= s_SPI_DONE;
-            else begin
-              bit_cnt <= bit_cnt - 1;
-              sdata <= tx_latched[bit_cnt-1];
-            end
-          end
-        end
-
-        s_SPI_DONE: 
-        begin
-       
-          cs_n  <= 1'b1;
-          done  <= 1'b1;
-          busy  <= 1'b0;
-          sclk  <= 1'b1;
-
-          STATE <= s_SPI_IDLE;
-        end
-
-        default: STATE <= s_SPI_IDLE;
-      endcase
     end
-  end
-  assign sclk_o = sclk;
-  assign cs_n_o = cs_n;
-  assign done_o = done;
-  assign busy_o = busy;
-  assign sdata_o = sdata;
+
 endmodule
