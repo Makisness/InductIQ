@@ -1,4 +1,4 @@
-module adc_manager #(
+module adc_sampler #(
     parameter ACTIVE_CHANNELS = 3
 ) (
     input clk_80mhz,
