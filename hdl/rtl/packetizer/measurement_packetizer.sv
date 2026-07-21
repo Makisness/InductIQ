@@ -1,10 +1,10 @@
-module packetizer_core(
+module measurement_packetizer(
     input logic [7:0] measurement_channel_i,
     input logic [7:0] frequency_idx_i,
     input logic [7:0] measurement_num_i,
-    input logic signed [31:0] I_measurement_i,
-    input logic signed [31:0] Q_measurement_i,
-    output logic [PACKET_W-1:0] packet_vector_o
+    input logic signed [31:0] i_measurement_i,
+    input logic signed [31:0] q_measurement_i,
+    output logic [160-1:0] packet_vector_o
 );
 localparam int PACKET_LEN = 20;
 localparam int PACKET_W = PACKET_LEN * 8;
@@ -19,8 +19,8 @@ logic [7:0] freq_idx;
 logic [7:0] sweep_id;
 logic [7:0] status;
 logic [7:0] reserved;
-logic signed [31:0] I_value;
-logic signed [31:0] Q_value;
+logic signed [31:0] i_value;
+logic signed [31:0] q_value;
 logic [15:0] sample_count;
 logic [15:0] crc16;
 
@@ -41,11 +41,11 @@ always_comb begin
     sweep_id = 8'b0;
     status = 8'b0;
     reserved = 'b0;
-    I_value = I_measurement_i;
-    Q_value = Q_measurement_i;
+    i_value = i_measurement_i;
+    q_value = q_measurement_i;
     sample_count = 16'b0;
 
-    packet_data_vector = {packet_type,seq,result_type,flags,freq_idx,sweep_id,status,reserved,I_value,Q_value,sample_count};
+    packet_data_vector = {packet_type,seq,result_type,flags,freq_idx,sweep_id,status,reserved,i_value,q_value,sample_count};
 
     packet_vector_o = {packet_data_vector,crc16};
 end

@@ -1,16 +1,14 @@
-module packet_replay_buffer #(
-    parameter int PACKET_D = 127,
+module packet_replay_buffer #( //linear buffer design. Once buffer is full, a reset is required to preform more writes.
+    parameter int PACKET_D = 31,
     parameter int PACKET_LEN = 20
 ) (
     input logic clk_i,
     input logic rst_i,
 
-    input logic tx_en_i, //The sensor is no longer collecting data, and can transmit.
-
     input logic ack_i,
     input logic nack_i,
 
-    input logic [PACKET_W-1:0] packet_i,
+    input logic [(PACKET_LEN *8)-1:0] packet_i,
     output logic [7:0] byte_o,
 
     input logic wr_en_i,
@@ -25,9 +23,6 @@ module packet_replay_buffer #(
     output logic done_o
 );
 
-//Data collection (write) and data transport (read) will never happen on the same cycle. This sensor has 2 phases, measure -> transmit.
-//This buffer will be written to during the measurement phase then read from during the transmit phase. (tx_en represents this state)
-
 localparam int PACKET_W = PACKET_LEN * 8;
 localparam int BUFF_D = PACKET_D * PACKET_LEN;
 
@@ -39,8 +34,9 @@ logic empty_w;
 logic done_w;
 logic packet_last_byte_w;
 
-logic read_fire_w;
+logic pop_fire_w;
 logic write_fire_w;
+
 
 logic [COUNT_W-1:0] byte_count_q; //current number of un-acked bytes
 logic [COUNT_W-1:0] byte_count_d;
@@ -58,18 +54,16 @@ logic [ADDR_W-1:0] packet_end_ptr_w;
 
 logic [7:0] buffer [0:BUFF_D-1];
 
-typedef enum logic [1:0] {
-    ST_COLLECT,
-    ST_SEND,
-    ST_WAIT_ACK,
-    ST_DONE
+typedef enum logic {
+    ST_STREAM,
+    ST_WAIT_ACK
 } state_t;
 
 state_t state_q, state_d;
 
 always_ff @(posedge clk_i)begin
     if(rst_i)begin
-        state_q <= ST_COLLECT;
+        state_q <= ST_STREAM;
 
         byte_count_q   <= '0;
 
@@ -121,20 +115,16 @@ always_comb begin
 
     case(state_q)
 
-        ST_COLLECT: begin
+        ST_STREAM: begin
+            byte_o = buffer[read_ptr_q];
+            byte_valid_o = !empty_w;
+
             if(write_fire_w) begin
                 write_ptr_d = write_ptr_q + ADDR_W'(PACKET_LEN);
                 byte_count_d = byte_count_q + COUNT_W'(PACKET_LEN);
             end
-            if(tx_en_i)
-                state_d = ST_SEND;
-        end
 
-        ST_SEND: begin
-            byte_o = buffer[read_ptr_q];
-            byte_valid_o = 1'b1;
-
-            if(read_fire_w) begin
+            if(pop_fire_w) begin
                 if(packet_last_byte_w) begin
                     state_d = ST_WAIT_ACK;
                 end else begin
@@ -151,27 +141,22 @@ always_comb begin
                 byte_count_d = byte_count_q - COUNT_W'(PACKET_LEN);
                 //after this ack, how many remaining bytes.
                 //if 0, all packets have been sent and acked.
-                if(byte_count_d == 0)
-                    state_d = ST_DONE;
-                else begin
+                if(byte_count_d == 0) begin
+                    byte_valid_o = 1'b0;
+                    done_o = 1'b1;
+                    state_d = ST_STREAM;
+                end else begin
                     // if not 0, there are more packets to send & ack.
                     packet_start_ptr_d = packet_start_ptr_q + ADDR_W'(PACKET_LEN);
                     read_ptr_d = packet_start_ptr_d;
-                    state_d = ST_SEND;
+                    state_d = ST_STREAM;
                 end
             end
 
-
             if(nack_i) begin
                 read_ptr_d = packet_start_ptr_q;
-                state_d = ST_SEND;
+                state_d = ST_STREAM;
             end
-
-        end
-
-        ST_DONE:begin
-            byte_valid_o = 1'b0;
-            done_o = 1'b1;
 
         end
     endcase
@@ -182,8 +167,8 @@ always_comb begin
     full_w  = (byte_count_q == COUNT_W'(PACKET_D * PACKET_LEN));
     empty_w = (byte_count_q == 0);
 
-    write_fire_w = (wr_en_i && !full_w);
-    read_fire_w  = (rd_en_i && !empty_w);
+    write_fire_w = (wr_en_i && !full_w && (state_q == ST_STREAM));
+    pop_fire_w  = (rd_en_i && !empty_w && (state_q == ST_STREAM));
     packet_end_ptr_w = packet_start_ptr_q + ADDR_W'(PACKET_LEN)-1;
     packet_last_byte_w = (read_ptr_q == packet_end_ptr_w);
     

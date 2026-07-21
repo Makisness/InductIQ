@@ -121,8 +121,6 @@ dds_manager #(
     .dds_config_done_o (dds_done)
 );
 
-
-
 // Simple LED debug signals
 
 logic [24:0] heartbeat_cnt;

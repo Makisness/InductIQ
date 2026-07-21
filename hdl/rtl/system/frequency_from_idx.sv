@@ -13,7 +13,13 @@ logic [31:0] delta_freq;
 logic [31:0] frequency;
 
 assign debug_error_o  = (num_of_measurements_i < 2 || num_of_measurements_i > 50);
+
+
+//FIX LATER
+/* verilator lint_off WIDTHEXPAND */
 assign delta_freq     = FREQ_RANGE/(num_of_measurements_i - 1); 
+/* verilator lint_on WIDTHEXPAND */
+
 assign frequency      = MIN_FREQ_HZ + (delta_freq * freq_idx_i);
 assign frequency_hz_o = (frequency <= MAX_FREQ_HZ)? frequency : 32'(MAX_FREQ_HZ);
 endmodule

@@ -21,7 +21,7 @@ module divider_80_to_x#(
       counter <= '0;
     end else begin
       counter <= counter + 1;
-      if (counter == HALF_PERIOD - 1) begin
+      if (counter == 6'(HALF_PERIOD - 1)) begin
         counter <= '0;
         clk <= ~clk;
       end

@@ -19,7 +19,7 @@ module tick_gen #(
         end else begin
             tick_o <= 1'b0;
 
-            if (cnt_q == DIV-1) begin
+            if (cnt_q == CNT_W'(DIV-1)) begin
                 cnt_q  <= '0;
                 tick_o <= 1'b1;
             end else begin

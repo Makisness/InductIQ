@@ -2,15 +2,14 @@
 module iq_crc16_ccitt #(
     PACKET_DATA_LEN = 18
 ) (
-    input  logic [PACKET_DATA_W-1 :0] packet_data_i,
+    input  logic [(PACKET_DATA_LEN * 8)-1 :0] packet_data_i,
     /* verilator lint_off UNOPTFLAT */
     output logic [15:0] crc16_o
     /* verilator lint_on UNOPTFLAT */
 );
 
-logic [15:0] CRC_POLYNOMIAL = 16'h1021;
+localparam logic [15:0] CRC_POLYNOMIAL = 16'h1021;
 localparam int PACKET_DATA_W = (PACKET_DATA_LEN * 8);
-localparam int DATA_CRC_BITS = PACKET_DATA_W + 16;
 
 function automatic logic [15:0] crc16_next_byte(
     input logic [15:0] crc_i,
