@@ -1,4 +1,4 @@
-module host_ack_handler #(
+module host_ack_observer #(
     parameter int PACKET_DATA_LEN = 18
 )(
     input logic clk_i,

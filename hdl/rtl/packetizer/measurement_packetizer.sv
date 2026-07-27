@@ -24,7 +24,7 @@ logic signed [31:0] q_value;
 logic [15:0] sample_count;
 logic [15:0] crc16;
 
-iq_crc16_ccitt #(
+iq_crc16_ccitt_comb #(
     .PACKET_DATA_LEN(18) //18 bytes of data, 2 bytes CRC
 ) crc_calculation
 (

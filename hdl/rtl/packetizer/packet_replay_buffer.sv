@@ -169,7 +169,7 @@ always_comb begin
 
     write_fire_w = (wr_en_i && !full_w && (state_q == ST_STREAM));
     pop_fire_w  = (rd_en_i && !empty_w && (state_q == ST_STREAM));
-    packet_end_ptr_w = packet_start_ptr_q + ADDR_W'(PACKET_LEN)-1;
+    packet_end_ptr_w = packet_start_ptr_q + ADDR_W'(PACKET_LEN - 1);
     packet_last_byte_w = (read_ptr_q == packet_end_ptr_w);
     
     empty_o = empty_w;

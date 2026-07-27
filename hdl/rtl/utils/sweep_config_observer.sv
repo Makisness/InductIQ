@@ -1,4 +1,4 @@
-module sweep_config_handler #(
+module sweep_config_observer #(
     parameter int PACKET_DATA_LEN = 18
 )(
     input logic clk_i,
@@ -27,10 +27,14 @@ assign num_of_measurements_o = packet_data_i[23:16];
 //assuming this, I think that the combinational assignments may be fine, yet misleading.
 
 always_ff @(posedge clk_i) begin
-    config_valid_o <= 1'b0;
-    if(packet_valid_i == is_type_sweep_config_w)
-        config_valid_o <= 1'b1;
-        // sweep config packet has been recieved, acked, and parsed. Can update state, 
+    if(rst_i) begin
+        config_valid_o <= '0;
+    end else begin
+        config_valid_o <= '0;
+        if(packet_valid_i == is_type_sweep_config_w)
+            config_valid_o <= 1'b1;
+            // sweep config packet has been recieved, acked, and parsed. Can update state, 
+    end
 end
 
 endmodule

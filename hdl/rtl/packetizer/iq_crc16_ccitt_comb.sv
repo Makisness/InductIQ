@@ -1,5 +1,7 @@
 //packet contract: 20 total bytes, 18 data bytes, 2 crc bytes
-module iq_crc16_ccitt #(
+
+//CRC16 Combinational XOR tree doesnt meet timing. ~24.24ns needs 12.5ns or 3 cycles
+module iq_crc16_ccitt_comb #(
     PACKET_DATA_LEN = 18
 ) (
     input  logic [(PACKET_DATA_LEN * 8)-1 :0] packet_data_i,

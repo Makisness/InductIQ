@@ -17,10 +17,12 @@ module top(
     output [7:0] led
 );
 
+//TODO: handle requires ack and how a host_ack system path
 
 localparam int CLK_RATE = 80_000_000;
 localparam int BAUD_RATE = 230_400;
 localparam int PACKET_LEN = 20;
+localparam int PACKET_W = PACKET_LEN*8;
 
 logic clk_80mhz;
 logic pll_locked;
@@ -28,6 +30,29 @@ logic rst_db;
 
 logic system_done;
 logic system_error;
+
+logic uart_tx_busy;
+logic uart_tx_done;
+
+logic [7:0] rx_byte;
+logic [7:0] tx_byte;
+
+logic rx_byte_dv;
+logic tx_byte_dv;
+
+logic rx_frame_timeout;
+logic [PACKET_W-1:0] rx_packet;
+logic rx_packet_dv;
+
+logic crc_pass;
+logic crc_pass_dv;
+logic requires_ack;
+
+logic response;
+logic response_dv;
+
+logic [PACKET_W-1:0] validated_packet;
+logic validated_packet_dv;
 
 pll_25_to_80 pll(
     .clk_25mhz(clk_25mhz),
@@ -40,37 +65,83 @@ debouncer #(
     .DEBOUNCE_TIME_MS(10)
 ) debounce_reset (
     .clk(clk_80mhz),
-    .rst_n(), //not sure what to drive this with
+    .rst_n('0), //not sure what to drive this with
     .button_in(~btn[0]), //btn[0] is active low
     .button_out(rst_db)
 );
 
-system_fsm #(
+uart_transceiver #(
     .CLK_RATE(CLK_RATE),
-    .BAUD_RATE(BAUD_RATE),
-    .PACKET_LEN(PACKET_LEN)
-) system_fsm (
+    .BAUD_RATE(BAUD_RATE)
+)uart_rxtx(
     .clk_i(clk_80mhz),
     .rst_i(rst_db),
-
-    .pll_locked_i(pll_locked),
-
-    .done_o(system_done),
-    .debug_error_o(system_error),
 
     .rx_serial_i(ftdi_txd),
     .tx_serial_o(ftdi_rxd),
 
-    //Header ports TBD
-    .dds_spi_sclk_o(),
-    .dds_spi_fsync_o(),
-    .dds_spi_sdata_o(),
+    .tx_busy_o(uart_tx_busy),
+    .tx_done_o(uart_tx_done),
 
-    .adc_miso_i(adc_miso),
-    .adc_csn_o(adc_csn),
-    .adc_mosi_o(adc_mosi),
-    .adc_sclk_o(adc_sclk)
+    .rx_byte_o(rx_byte),
+    .rx_byte_valid_o(rx_byte_dv),
 
+    .tx_byte_i(tx_byte),
+    .tx_byte_valid_i(tx_byte_dv)
+);
+
+rx_frame_receiver #(
+    .CLK_RATE(CLK_RATE),
+    .BAUD_RATE(BAUD_RATE),
+    .PACKET_LEN(PACKET_LEN),
+    .TIMEOUT_BYTES(40)
+
+) rx_packet_constructor (
+    .clk_i(clk_80mhz),
+    .rst_i(rst_db),
+    .rx_byte_i(rx_byte),
+    .rx_dv_i(rx_byte_dv),
+
+    .timeout_o(rx_frame_timeout), //pulse
+    
+    .packet_o(rx_packet),
+    .packet_dv_o(rx_packet_dv)
+);
+
+crc_checker #(
+    .PACKET_LEN(PACKET_LEN)
+) check_crc (
+    .clk_i(clk_80mhz),
+    .rst_i(rst_db),
+    .packet_i(rx_packet),
+    .packet_dv_i(rx_packet_dv),
+    .crc_pass_o(crc_pass),
+    .crc_pass_dv_o(crc_pass_dv),
+    .requires_ack_o(requires_ack)
+);
+
+rx_packet_gate #(
+    .PACKET_LEN(PACKET_LEN)
+ ) rx_packet_gate (
+    .clk_i                (clk_80mhz),
+    .rst_i                (rst_db),
+    .rx_packet_i          (rx_packet),
+    .rx_packet_dv_i       (rx_packet_dv),
+    .crc_pass_i           (crc_pass),
+    .crc_dv_i             (crc_pass_dv),
+    .validated_packet_o   (validated_packet),
+    .validated_packet_dv_o(validated_packet_dv)
+);
+
+response_handler response (
+    .clk_i        (clk_80mhz),
+    .rst_i        (rst_db),
+    .crc_pass_i   (crc_pass),
+    .crc_pass_dv_i(crc_pass_dv),
+    .timeout_i    (rx_frame_timeout),
+    .requires_ack_i(requires_ack),
+    .response_o   (response),
+    .response_dv_o(response_dv)
 );
 
 endmodule

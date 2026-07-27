@@ -65,7 +65,7 @@ always_ff @(posedge clk_i) begin
 
         if(decoded_packet_valid) begin //if a packet comes in always send ack or nack
             ack_packet_o <= ack_packet;
-            tx_ack_o     <= requires_ack;
+            tx_ack_o     <= requires_ack; //used so that an incoming ack doesnt trigger sending an ack
 
             if(decoded_crc_pass) begin //if a complete packet arrives and passes crc check, make data availible
                 packet_data_o  <= decoded_packet_data;
