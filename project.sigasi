@@ -1,0 +1,10 @@
+{
+    "name": "inductiq",
+    "targets": {
+        "rtl": {
+            "libraryMapping": {
+                "": "work"
+            }
+        }
+    }
+}

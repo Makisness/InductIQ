@@ -13,7 +13,7 @@ module iq_crc16_ccitt_seq #(
     output logic crc16_dv_o
 );
 
-localparam logic [15:0] CRC_POLYNOMIAL = 16'h1021;
+localparam logic [15:0] CRC_POLYNOMIAL = 16'h1021; //TODO find out what this does.
 localparam int PACKET_DATA_W = (PACKET_DATA_LEN * 8);
 localparam int BYTE_PTR_W = (PACKET_DATA_LEN <= 1) ? 1 : $clog2(PACKET_DATA_LEN);
 
@@ -34,7 +34,7 @@ function automatic logic [15:0] crc16_next_byte(
             crc = {crc[14:0], 1'b0};
 
             if (feedback) begin
-                crc = crc ^ 16'h1021;
+                crc = crc ^ CRC_POLYNOMIAL;
             end
         end
 

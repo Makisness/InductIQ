@@ -16,8 +16,9 @@ module top(
     output [20:18] gp,
     output [7:0] led
 );
-
-//TODO: handle requires ack and how a host_ack system path
+ //done event completion pulse
+ //dv data event pulse (data has become availible)
+ //valid (valid-ready handshake signal)
 
 localparam int CLK_RATE = 80_000_000;
 localparam int BAUD_RATE = 230_400;
@@ -27,9 +28,6 @@ localparam int PACKET_W = PACKET_LEN*8;
 logic clk_80mhz;
 logic pll_locked;
 logic rst_db;
-
-logic system_done;
-logic system_error;
 
 logic uart_tx_busy;
 logic uart_tx_done;
@@ -54,6 +52,13 @@ logic response_dv;
 logic [PACKET_W-1:0] validated_packet;
 logic validated_packet_dv;
 
+logic config_dv;
+logic [7:0] integration_samples_exp;
+logic [7:0] num_of_measurements;
+
+logic host_response;
+logic host_response_dv;
+
 pll_25_to_80 pll(
     .clk_25mhz(clk_25mhz),
     .clk_80mhz(clk_80mhz),
@@ -75,7 +80,7 @@ uart_transceiver #(
     .BAUD_RATE(BAUD_RATE)
 )uart_rxtx(
     .clk_i(clk_80mhz),
-    .rst_i(rst_db),
+    //.rst_i(rst_db),
 
     .rx_serial_i(ftdi_txd),
     .tx_serial_o(ftdi_rxd),
@@ -133,7 +138,7 @@ rx_packet_gate #(
     .validated_packet_dv_o(validated_packet_dv)
 );
 
-response_handler response (
+response_handler response_handler (
     .clk_i        (clk_80mhz),
     .rst_i        (rst_db),
     .crc_pass_i   (crc_pass),
@@ -142,6 +147,31 @@ response_handler response (
     .requires_ack_i(requires_ack),
     .response_o   (response),
     .response_dv_o(response_dv)
+);
+
+//Packet Observers
+
+sweep_config_observer #(
+    .PACKET_LEN(PACKET_LEN)
+) sweep_config_observer_instance (
+    .clk_i(clk_80mhz),
+    .rst_i(rst_db),
+    .packet_i(validated_packet),
+    .packet_dv_i(validated_packet_dv),
+    .integration_samples_exp_o(integration_samples_exp),
+    .num_of_measurements_o(num_of_measurements),
+    .config_dv_o(config_dv)
+);
+
+host_response_observer #(
+    .PACKET_LEN(PACKET_LEN)
+) host_response_observer_instance (
+    .clk_i(clk_80mhz),
+    .rst_i(rst_db),
+    .packet_i(validated_packet),
+    .packet_dv_i(validated_packet_dv),
+    .host_response_o(host_response),
+    .host_response_dv_o(host_response_dv)
 );
 
 endmodule

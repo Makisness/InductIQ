@@ -14,8 +14,8 @@ localparam int PACKET_LEN = 20;
 localparam int PACKET_W = PACKET_LEN * 8;
 localparam int PACKET_DATA_W = (PACKET_LEN-2) * 8;
 
-logic [7:0] ACK  = 8'h10;
-logic [7:0] NACK = 8'h11;
+localparam logic [7:0] ACK  = 8'h10;
+localparam logic [7:0] NACK = 8'h11;
 
 logic [PACKET_DATA_W-1:0] packet_data;
 logic response_q;

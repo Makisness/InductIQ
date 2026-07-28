@@ -70,8 +70,6 @@ end
   logic spi_frame_done;
   logic spi_busy;
 
-  logic done;
-
   always_ff @(posedge clk_i or posedge rst_i) begin
       if (rst_i) begin
           state_q     <= ST_IDLE;

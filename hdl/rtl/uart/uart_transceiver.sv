@@ -3,7 +3,7 @@ module uart_transceiver#( // UART_RX, UART_TX wrapper
     parameter int BAUD_RATE = 230_400
 )(
     input  logic clk_i,
-    input  logic rst_i,
+    //input  logic rst_i,
 
     input  logic rx_serial_i,
     output logic tx_serial_o,
@@ -42,6 +42,5 @@ uart_rx #(
     .o_Rx_DV(rx_byte_valid_o),
     .o_Rx_Byte(rx_byte_o)
 );
-
 
 endmodule
