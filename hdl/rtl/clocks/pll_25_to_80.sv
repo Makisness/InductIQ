@@ -12,8 +12,7 @@ module pll_25_to_80 (
   (* FREQUENCY_PIN_CLKI="25" *)
 (* FREQUENCY_PIN_CLKOP="80" *)
 (* ICP_CURRENT="12" *) (* LPF_RESISTOR="8" *) (* MFG_ENABLE_FILTEROPAMP="1" *) (* MFG_GMCREF_SEL="2" *)
-  EHXPLLL #( //@suppress 
-  //"Declaration not found" Lattice ECP5 primitive
+  EHXPLLL #( //"Declaration not found" Lattice ECP5 primitive
       .PLLRST_ENA("DISABLED"),
       .INTFB_WAKE("DISABLED"),
       .STDBY_ENABLE("DISABLED"),

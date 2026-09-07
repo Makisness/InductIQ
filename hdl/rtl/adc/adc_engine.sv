@@ -23,9 +23,9 @@ module adc_engine #(
     output logic debug_error_o
 );
 
-logic signed [11:0] sample_centered;
-logic sample_centered_valid;
-logic adc_bias_overflow;
+// logic signed [11:0] sample_centered;
+// logic sample_centered_valid;
+// logic adc_bias_overflow;
 
 logic [11:0] sample;
 logic [3:0] channel;

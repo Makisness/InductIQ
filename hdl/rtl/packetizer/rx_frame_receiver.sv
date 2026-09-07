@@ -26,6 +26,7 @@ logic [7:0] byte_buffer [PACKET_LEN-1:0];
 
 logic [(PACKET_LEN*8)-1:0] packet_w;
 
+
 logic capture_packet_q; //a complete packet has just been received, latch the data;
 logic rearm;
 
@@ -80,13 +81,13 @@ end
 always_ff @(posedge clk_i) begin
     if(rst_i || rst_timeout) begin
         timeout_counter    <= '0;
-        timeout_o          <= 1'b0;
-        rearm <= 1'b0;
+        timeout_o          <= '0;
+        rearm              <= '0;
     end else begin
-        timeout_o          <= 1'b0;
-        rearm <= 1'b0;
+        timeout_o          <= '0;
+        rearm              <= '0;
 
-        if(byte_counter == 0) begin
+        if(byte_counter == 8'(0)) begin
             timeout_counter <= '0;
         end else if(timeout_counter == TIMEOUT_W'(TIMEOUT_CLKS-1)) begin
             timeout_counter    <= '0;

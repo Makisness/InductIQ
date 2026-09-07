@@ -85,27 +85,27 @@ module adc_spi_master (
 
           case (r_phase)
 
-            0: begin
+            3'd0: begin
               r_sclk  <= 1'b1;
               r_phase <= 1;
             end
 
-            1: begin
+            3'd1: begin
               r_sclk  <= 1'b0;
               r_phase <= 2;
             end
 
-            2: begin
+            3'd2: begin
               r_sclk  <= 1'b0;
               r_phase <= 3;
             end
 
-            3: begin
+            3'd3: begin
               r_sclk  <= 1'b1;
               r_phase <= 4;
             end
 
-            4: begin
+            3'd4: begin
               r_sclk <= 1'b1;
               r_rx_word[r_bit_cnt] <= i_miso;
 

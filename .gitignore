@@ -190,3 +190,11 @@ cython_debug/
 _build
 .DS_Store
 hdl/tb/sim/sim_build/
+
+#Git
+bundles/
+.dvt/*
+.github/*
+.sim/*
+Makefile
+coverage.dat

@@ -8,9 +8,6 @@ module uart_transceiver#( // UART_RX, UART_TX wrapper
     input  logic rx_serial_i,
     output logic tx_serial_o,
     
-    output logic tx_busy_o,
-    output logic tx_done_o,
-
 
     //RX
     output logic [7:0] rx_byte_o,
@@ -18,7 +15,9 @@ module uart_transceiver#( // UART_RX, UART_TX wrapper
 
     //TX
     input  logic [7:0] tx_byte_i,
-    input  logic tx_byte_valid_i
+    input  logic tx_byte_valid_i,
+    output logic tx_busy_o,
+    output logic tx_done_o
 );
 
 localparam int CLKS_PER_BIT = CLK_RATE / BAUD_RATE;

@@ -7,7 +7,7 @@ module dds_manager#(
 
     input logic start_i,
 
-    input logic [31:0] frequency_hz_i,
+    input int frequency_hz_i,
 
     output logic spi_fsync_o,
     output logic spi_sdata_o,
@@ -15,7 +15,6 @@ module dds_manager#(
 
     output logic dds_config_done_o
 );
-
 
 logic spi_tick;
 
@@ -76,6 +75,7 @@ end
           frame_idx_q <= '0;
           tx_word_q   <= '0;
           spi_start_q <= 1'b0;
+          freq_word_q <= '0;
       end else begin
           state_q     <= state_d;
           frame_idx_q <= frame_idx_d;
@@ -114,8 +114,8 @@ end
                 3'd4: tx_word_d = 16'h2000; // RESET=0, B28=1
                 default: tx_word_d = 16'h2100;
             endcase
-
-            state_d = ST_START_SPI;
+            if(!spi_busy) //TODO: validate this control signal
+                state_d = ST_START_SPI;
         end
 
         ST_START_SPI: begin

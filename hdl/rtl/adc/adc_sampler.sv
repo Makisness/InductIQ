@@ -49,6 +49,7 @@ module adc_sampler #(
       r_channel <= '0;
       r_spi_start <= '0;
       is_frame_0 <= 1'b1;
+      CHSEL <= '0;
     end else begin
       case (STATE)
         s_ADC_IDLE: begin
@@ -57,9 +58,11 @@ module adc_sampler #(
           if (i_enable) STATE <= s_ADC_START;
         end
         s_ADC_START: begin
-          r_spi_start <= 1'b1;
-          if (is_frame_0) STATE <= s_ADC_FRAME_0;
-          else STATE <= s_ADC_FRAME_LOOP;
+          if(!adc_busy) begin
+            r_spi_start <= 1'b1;
+            if (is_frame_0) STATE <= s_ADC_FRAME_0;
+            else STATE <= s_ADC_FRAME_LOOP;
+          end
         end
 
         //Frame 0 sends config for frame 1 (DIN) but has not sample yet (DOUT), send DIN but the first sample begins transmission during frame one, and will be seen on frame 1 done.

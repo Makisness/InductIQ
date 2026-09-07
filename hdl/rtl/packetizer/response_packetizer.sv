@@ -1,17 +1,14 @@
-module response_packetizer(
+module response_packetizer #(
+    parameter int PACKET_LEN = 20
+)(
     input logic clk_i,
     input logic rst_i,
     input logic response_i,
     input logic response_dv_i,
-    output logic [PACKET_W-1:0] response_packet_o,
+    output logic [(PACKET_LEN*8)-1:0] response_packet_o,
     output logic response_packet_dv_o
 );
 //This packetizer prepares an ack or nack response packet to send to the host
-
-//TODO: implement valid ready handshake
-
-localparam int PACKET_LEN = 20;
-localparam int PACKET_W = PACKET_LEN * 8;
 localparam int PACKET_DATA_W = (PACKET_LEN-2) * 8;
 
 localparam logic [7:0] ACK  = 8'h10;
@@ -25,7 +22,7 @@ logic [15:0] computed_crc;
 logic crc_dv;
 
 always_ff @(posedge clk_i) begin
-    if(rst_i) begin
+    if(rst_i) begin //TODO: validate valid-ready handshake - Note Im suspcious of this construction with valid_ready_fire
         crc_start <= '0;
         response_packet_o <= '0;
         response_q <= '0;
@@ -34,7 +31,6 @@ always_ff @(posedge clk_i) begin
     end else begin
         crc_start <= '0;
         response_packet_dv_o <= '0;
-
         if(response_dv_i) begin
             response_q <= response_i; //latch response value
             crc_start <= 1'b1;

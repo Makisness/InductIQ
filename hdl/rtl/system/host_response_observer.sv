@@ -21,8 +21,11 @@ localparam int PACKET_W = PACKET_LEN*8;
 logic [7:0] packet_type_w;
 logic is_type_ack;
 
-function int msb_byte(input int byte_idx, input int packet_w);
-    return (packet_w-1) - (byte_idx * 8);
+function automatic int msb_byte(
+    input int byte_idx,
+    input int packet_w
+    );
+    msb_byte = ((packet_w-1) - (byte_idx * 8));
 endfunction
 
 assign packet_type_w = packet_i[msb_byte(0,PACKET_W) -: 8];
