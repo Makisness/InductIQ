@@ -5,10 +5,42 @@
 // diamond 3.10 or higher is likely to abort with error about unable to use feedback signal
 // cause of this could be from wrong CPHASE/FPHASE parameters
 module pll_25_to_80 (
-    input  clk_25mhz,  // 25 MHz, 0 deg
-    output clk_80mhz,  // 80 MHz, 0 deg
-    output locked
+    input wire clk_25mhz,  // 25 MHz, 0 deg
+    output wire clk_80mhz,  // 80 MHz, 0 deg
+    output wire locked
 );
+    timeunit 1ns;
+    timeprecision 1ps;
+
+`ifdef INDUCTIQ_SIM
+
+    logic clk_80mhz_sim;
+    logic locked_sim;
+
+    assign clk_80mhz = clk_80mhz_sim;
+    assign locked     = locked_sim;
+
+    initial begin
+        clk_80mhz_sim = 1'b0;
+        locked_sim    = 1'b0;
+
+        // Wait until the input clock is demonstrably running
+        repeat (10) @(posedge clk_25mhz);
+
+        // Model some PLL acquisition delay
+        #100ns;
+
+        locked_sim = 1'b1;
+    end
+
+    // 80 MHz clock = 12.5 ns period
+    // Half-period = 6.25 ns
+    always #6.25ns clk_80mhz_sim = ~clk_80mhz_sim;
+
+`else
+
+
+
   (* FREQUENCY_PIN_CLKI="25" *)
 (* FREQUENCY_PIN_CLKOP="80" *)
 (* ICP_CURRENT="12" *) (* LPF_RESISTOR="8" *) (* MFG_ENABLE_FILTEROPAMP="1" *) (* MFG_GMCREF_SEL="2" *)
@@ -44,5 +76,8 @@ module pll_25_to_80 (
       .ENCLKOP(1'b0),
       .LOCK(locked)
   );
+
+
+`endif
 endmodule
 /* verilator lint_on PINMISSING */

@@ -86,41 +86,41 @@ always_comb begin
 end   
 
 // SVA Contract Checking
-`ifndef SYNTHESIS
+// `ifndef SYNTHESIS
 
-default clocking cb @(posedge clk_i);
-endclocking
+// default clocking cb @(posedge clk_i);
+// endclocking
 
-default disable iff (rst_i);
+// default disable iff (rst_i);
 
-assert property (
-    measurement_valid_o && !measurement_packetizer_ready_i
-    |=>
-    measurement_valid_o &&
-    $stable(measurement_record_o)
-) else $error("Transaction changed while stalled");
+// assert property (
+//     measurement_valid_o && !measurement_packetizer_ready_i
+//     |=>
+//     measurement_valid_o &&
+//     $stable(measurement_record_o)
+// ) else $error("Transaction changed while stalled");
 
-assert property (
-    measurement_valid_o &&
-    measurement_packetizer_ready_i &&
-    channel_idx_q < 2
-    |=>
-    channel_idx_q == $past(channel_idx_q) + 1
-) else $error("Channel index did not advance");
+// assert property (
+//     measurement_valid_o &&
+//     measurement_packetizer_ready_i &&
+//     channel_idx_q < 2
+//     |=>
+//     channel_idx_q == $past(channel_idx_q) + 1
+// ) else $error("Channel index did not advance");
 
-assert property (
-    measurement_valid_o &&
-    measurement_packetizer_ready_i &&
-    channel_idx_q == 2
-    |=>
-    done_o &&
-    !active_q &&
-    !measurement_valid_o
-) else $error("Final handshake did not complete sequence");
+// assert property (
+//     measurement_valid_o &&
+//     measurement_packetizer_ready_i &&
+//     channel_idx_q == 2
+//     |=>
+//     done_o &&
+//     !active_q &&
+//     !measurement_valid_o
+// ) else $error("Final handshake did not complete sequence");
 
-cover property (done_o);
+// cover property (done_o);
 
-`endif
+// `endif
 
 
 

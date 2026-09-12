@@ -16,10 +16,8 @@ logic [31:0] frequency;
 
 assign debug_error_o  = (num_of_measurements_i < 2 || num_of_measurements_i > 50);
 
-//FIX LATER
-/* verilator lint_off WIDTHEXPAND */
-assign delta_freq     = FREQ_RANGE/(num_of_measurements_i - 1); 
-/* verilator lint_on WIDTHEXPAND */
+
+assign delta_freq     = 32'(FREQ_RANGE/(num_of_measurements_i - 1)); 
 
 assign frequency      = (is_manual_i)? 32'(manual_freq_khz_i * 1000) : MIN_FREQ_HZ + (delta_freq * freq_idx_i); //If sweep mode is manual then accept the input freq, otherwise frequency is dependant on freq_idx
 assign frequency_hz_o = (frequency <= MAX_FREQ_HZ)? frequency : 32'(MAX_FREQ_HZ);

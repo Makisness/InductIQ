@@ -1,5 +1,3 @@
-
-read_verilog -sv hdl/rtl/types/inductiq_types_pkg.svh
 read_verilog_file_list -F hdl/synth/sources.f
 
 synth_ecp5 -top top -json hdl/build/inductiq.json

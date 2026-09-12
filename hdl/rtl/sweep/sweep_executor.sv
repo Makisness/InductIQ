@@ -37,10 +37,12 @@ localparam int SENSE_BIAS_MV = 1650;
 inductiq_types_pkg::sweep_config_t sweep_job;
 
 logic [7:0] freq_idx;
-int frequency_hz;
+logic [31:0] frequency_hz;
 logic is_last_freq;
 assign is_last_freq = (freq_idx == (sweep_job.num_measurements) - 1);
 logic next_freq_fire;
+logic is_manual;
+assign is_manual = (sweep_job.mode == 8'h02);
 //----------------------
 
 
@@ -54,6 +56,7 @@ inductiq_types_pkg::measurement_t coil_measurement;
 logic ref_done;
 logic coil_done;
 logic sense_done;
+logic start_lia_core;
 //-------------------------
 
 //Control Signals----------
@@ -72,15 +75,20 @@ logic scheduler_start;
 logic is_first_measurement;
 assign is_first_measurement = freq_idx == 0;
 logic debug_error;
+logic start_compute_delta_theta;
+logic compute_delta_theta_done_q;
+logic compute_delta_theta_done_d;
+logic compute_delta_theta_done;
+logic busy_compute_delta_theta;
 //------------------------
 
 //ADC-----------------------
 logic adc_enable;
 assign adc_enable = measure_enable; //readability
 
-logic [11:0] ref_centered;
-logic [11:0] coil_centered;
-logic [11:0] sense_centered;
+logic signed [11:0] ref_centered;
+logic signed [11:0] coil_centered;
+logic signed [11:0] sense_centered;
 
 logic ref_dv;
 logic coil_dv;
@@ -94,6 +102,7 @@ typedef enum logic [3:0] {
     ST_WAIT_DDS,
     ST_START_SETTLE,
     ST_WAIT_SETTLE,
+    ST_AWAIT_PREMEASURE,
     ST_MEASURE,
     ST_START_STORE,
     ST_STORE_RESULTS,
@@ -109,6 +118,8 @@ always_ff @(posedge clk_i) begin
     end else begin
 
         state_q <= state_d;
+        compute_delta_theta_done_q <= compute_delta_theta_done_d;
+
         if(accept_job_fire) begin
             sweep_job <= sweep_job_record_i;
         end
@@ -121,8 +132,6 @@ always_ff @(posedge clk_i) begin
     end
 end
 
-
-
 always_comb begin
     //Default States
     state_d                = state_q;
@@ -134,6 +143,10 @@ always_comb begin
     rearm_lia_cores        = '0;
     next_freq_fire         = '0;
     sweep_done_o           = '0;
+    start_compute_delta_theta = '0;
+    start_lia_core         = 1'b0;
+
+    compute_delta_theta_done_d = compute_delta_theta_done_q || compute_delta_theta_done;
 
     //State transitions
     case(state_q)
@@ -145,13 +158,16 @@ always_comb begin
         end
 
         ST_START_DDS: begin //DDS start pulse
-            start_dds = 1'b1;
-            state_d   = ST_WAIT_DDS;
+            if(!busy_compute_delta_theta) begin
+                start_dds = 1'b1;
+                start_compute_delta_theta = 1'b1;
+                state_d   = ST_WAIT_DDS;
+            end
         end
 
         ST_WAIT_DDS: begin //program DDS
             if(dds_config_done) begin
-               state_d = ST_START_DDS;
+               state_d = ST_START_SETTLE;
             end
         end
 
@@ -163,7 +179,15 @@ always_comb begin
 
         ST_WAIT_SETTLE: begin //wait for DDS output to settle
             if(settle_done)begin
+                state_d = ST_AWAIT_PREMEASURE;
+            end
+        end
+
+        ST_AWAIT_PREMEASURE: begin //if dds is settled and the delta_theta has been computed for the NCO
+            if(compute_delta_theta_done_q) begin
+                compute_delta_theta_done_d = '0;
                 state_d = ST_MEASURE;
+                start_lia_core = 1'b1;
             end
         end
 
@@ -208,7 +232,7 @@ frequency_from_idx #(
     .MIN_FREQ_HZ(MIN_FREQ_HZ),
     .MAX_FREQ_HZ(MAX_FREQ_HZ)
 ) frequency_from_idx (
-    .is_manual_i          (1'(sweep_job.mode)),
+    .is_manual_i          (is_manual),
     .manual_freq_khz_i    (sweep_job.manual_freq_khz),
     .debug_error_o        (debug_error),
     .freq_idx_i           (freq_idx),
@@ -235,7 +259,7 @@ dds_manager #(
 
 
 timer #(
-    .TIME_MS(100),
+    .TIME_MS(1),
     .CLK_HZ (CLK_HZ)
 )
 settle_timer (
@@ -275,21 +299,30 @@ adc_engine #(
 //------------------------------------------
 // NCOs
 
-logic [15:0] cosine;
-logic [15:0] sine;
+logic signed [15:0] cosine;
+logic signed [15:0] sine;
+logic [31:0] delta_theta;
 
-configurable_nco #( //TODO: make the frequency dynamic
-    .CLK_RATE (CLK_HZ)
-) nco_sin (
-    .frequency_hz_i(frequency_hz),
+compute_delta_theta #(
+    .CLK_RATE(80_000_000)
+ ) compute_delta_theta (
+    .clk_i           (clk_i),
+    .rst_i           (rst_i),
+    .start_i         (start_compute_delta_theta),
+    .frequency_hz_i  (frequency_hz),
+    .delta_theta_o   (delta_theta),
+    .delta_theta_dv_o(compute_delta_theta_done),
+    .busy_o          (busy_compute_delta_theta)
+);
+
+configurable_nco nco_sin (
+    .delta_theta_i (delta_theta),
     .en_cos        (1'b0),
     .clk_i         (clk_i),
     .nco_out       (sine)
 );
-configurable_nco #( //TODO: make the frequency dynamic
-    .CLK_RATE (CLK_HZ)
-) nco_cos (
-    .frequency_hz_i(frequency_hz),
+configurable_nco nco_cos (
+    .delta_theta_i (delta_theta),
     .en_cos        (1'b1),
     .clk_i         (clk_i),
     .nco_out       (cosine)
@@ -304,7 +337,7 @@ lia_core lia_ref (
     .sample_i              (ref_centered),
     .channel_sample_valid_i(ref_dv),
 
-    
+    .start_i               (start_lia_core),
 
     .sine_i                (sine),
     .cosine_i              (cosine),
@@ -322,7 +355,7 @@ lia_core lia_coil (
     .sample_i              (coil_centered),
     .channel_sample_valid_i(coil_dv),
 
-    
+    .start_i               (start_lia_core),
 
     .sine_i                (sine),
     .cosine_i              (cosine),
@@ -339,6 +372,8 @@ lia_core lia_sense (
 
     .sample_i              (sense_centered),
     .channel_sample_valid_i(sense_dv),
+
+    .start_i               (start_lia_core),
 
     .sine_i                (sine),
     .cosine_i              (cosine),
@@ -358,7 +393,7 @@ measurement_metadata_assembler
 ref_metadata_assembler (
     .adc_channel_i         (8'd0),
     .frequency_idx_i       (freq_idx),
-    .frequency_khz_i       (8'(frequency_hz/1000)), //TODO: implement better calculation
+    .frequency_khz_i       (8'(frequency_hz>>10)), //APPROXIMATION: divide by 1000, but this is a bit faster and uses less logic. 1000 = 1024 - 24, so we can just shift right by 10 to get a close approximation of the frequency in khz.
     .is_final_measurement_i(is_last_freq),
     .is_first_measurement_i(is_first_measurement),
     .measurement_record_i  (ref_iq),
@@ -369,7 +404,7 @@ measurement_metadata_assembler
 coil_metadata_assembler (
     .adc_channel_i         (8'd1),
     .frequency_idx_i       (freq_idx),
-    .frequency_khz_i       (8'(frequency_hz/1000)), //TODO: implement better calculation
+    .frequency_khz_i       (8'(frequency_hz>>10)), //APPROXIMATION: divide by 1000, but this is a bit faster and uses less logic. 1000 = 1024 - 24, so we can just shift right by 10 to get a close approximation of the frequency in khz.
     .is_final_measurement_i(is_last_freq),
     .is_first_measurement_i(is_first_measurement),
     .measurement_record_i  (coil_iq),
@@ -380,7 +415,7 @@ measurement_metadata_assembler
 sense_metadata_assembler (
     .adc_channel_i         (8'd2),
     .frequency_idx_i       (freq_idx),
-    .frequency_khz_i       (8'(frequency_hz/1000)), //TODO: implement better calculation
+    .frequency_khz_i       (8'(frequency_hz>>10)), //APPROXIMATION: divide by 1000, but this is a bit faster and uses less logic. 1000 = 1024 - 24, so we can just shift right by 10 to get a close approximation of the frequency in khz.
     .is_final_measurement_i(is_last_freq),
     .is_first_measurement_i(is_first_measurement),
     .measurement_record_i  (sense_iq),

@@ -101,6 +101,9 @@ always_ff @(posedge clk_80mhz) begin
                 end
             end
 
+            default: begin
+                ctrl_state_q <= ST_IDLE;
+            end
         endcase
     end
 end

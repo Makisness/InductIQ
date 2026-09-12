@@ -49,5 +49,5 @@ assign packet_data = packet_q[(PACKET_LEN*8)-1:16];
 assign packet_crc  = packet_q[15:0];
 assign crc_pass_o  = (packet_crc == computed_crc);
 
-assign requires_ack_o = packet_q[(PACKET_LEN*8)-21]; //byte 2, bit 4 (0 indexed) -- byte 0 bit 0 = (PACKET_LEN * 8)-1
+assign requires_ack_o = packet_q[22];
 endmodule

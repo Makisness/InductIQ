@@ -1,4 +1,3 @@
-import inductiq_types_pkg::*;
 module measurement_metadata_assembler (
     input inductiq_types_pkg::iq_t measurement_record_i,
     input logic [7:0] frequency_khz_i,

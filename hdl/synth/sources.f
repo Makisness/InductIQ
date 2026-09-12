@@ -1,16 +1,19 @@
+../rtl/types/inductiq_types_pkg.sv
+
 ../rtl/top.sv
 
 ../rtl/adc/adc_bias_remove.sv
 ../rtl/adc/adc_channel_router.sv
 ../rtl/adc/adc_engine.sv
-../rtl/adc/adc_sampler.sv
-../rtl/adc/adc_spi_master.sv
+../rtl/adc/adc_sampler.v
+../rtl/adc/adc_spi_master.v
 
 ../rtl/clocks/pll_25_to_80.sv
 
-../rtl/dds/configurable_nco.sv
+../rtl/dds/configurable_nco.v
 ../rtl/dds/dds_manager.sv
 ../rtl/dds/dds_spi_master.sv
+../rtl/dds/compute_delta_theta.sv
 
 ../rtl/lia/lia_core.sv
 
@@ -32,16 +35,17 @@
 ../rtl/system/sweep_config_observer.sv
 
 ../rtl/uart/peek_pop.sv
-../rtl/uart/uart_rx.sv
+../rtl/uart/uart_rx.v
 ../rtl/uart/uart_transceiver.sv
-../rtl/uart/uart_tx.sv
+../rtl/uart/uart_tx.v
 
 ../rtl/utils/crc_checker.sv
-../rtl/utils/debouncer.sv
+../rtl/utils/debouncer.v
 ../rtl/utils/divider_80_to_x.sv
 ../rtl/utils/frequency_from_idx.sv
 ../rtl/utils/iq_crc16_ccitt_seq.sv
 ../rtl/utils/measurement_metadata_assembler.sv
+../rtl/utils/multicycle_division.sv
 ../rtl/utils/tick_gen.sv
 ../rtl/utils/timer.sv
 

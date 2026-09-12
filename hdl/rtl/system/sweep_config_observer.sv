@@ -55,7 +55,7 @@ always_ff @(posedge clk_i) begin
 end
 
 assign packet_type_w             = packet_q[msb_byte(0,PACKET_W) -: 8];
-assign sweep_mode_o              = packet_q[msb_byte(2,PACKET_W) -: 8];
+assign sweep_mode_o              = packet_q[msb_byte(1,PACKET_W) -: 8];
 assign num_of_measurements_o     = packet_q[msb_byte(2,PACKET_W) -: 8];
 assign integration_samples_exp_o = packet_q[msb_byte(3,PACKET_W) -: 8];
 assign manual_freq_o             = packet_q[msb_byte(4,PACKET_W) -: 8];

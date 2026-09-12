@@ -23,6 +23,7 @@ module adc_sampler #(
   reg [3:0] r_channel;
 
   reg is_frame_0 = 1'b1;
+  reg r_sample_valid;
 
   //16Bit DIN config (in order)
   localparam REG_CNTL = 1'b0;
@@ -50,7 +51,9 @@ module adc_sampler #(
       r_spi_start <= '0;
       is_frame_0 <= 1'b1;
       CHSEL <= '0;
+      r_sample_valid <= '0;
     end else begin
+      r_sample_valid <= '0;
       case (STATE)
         s_ADC_IDLE: begin
           is_frame_0  <= 1'b1;
@@ -74,17 +77,27 @@ module adc_sampler #(
             STATE <= s_ADC_START;  //after recieving done signal, start next frame
           end
         end
-
+        
         s_ADC_FRAME_LOOP: begin
-          r_spi_start <= 1'b0;
-          is_frame_0  <= 1'b0;
-          //latch TX word (ignore for now)
-          if (adc_done) begin
-            CHSEL <= (CHSEL == ACTIVE_CHANNELS - 1) ? 4'b0000 : CHSEL + 1'b1;
-            r_sample <= adc_data[11:0];
-            r_channel <= adc_data[15:12];
-            STATE <= (i_enable) ? s_ADC_START : s_ADC_IDLE;
-          end
+                r_spi_start <= 1'b0;
+                is_frame_0  <= 1'b0;
+
+                if (adc_done) begin
+                    r_sample  <= adc_data[11:0];
+                    r_channel <= adc_data[15:12];
+
+                    // Valid belongs to THESE registered values
+                    r_sample_valid <= 1'b1;
+
+                    CHSEL <=
+                        (CHSEL == ACTIVE_CHANNELS - 1)
+                        ? 4'b0000
+                        : CHSEL + 1'b1;
+
+                    STATE <= i_enable
+                        ? s_ADC_START
+                        : s_ADC_IDLE;
+            end
         end
 
         default: STATE <= s_ADC_IDLE;
@@ -109,6 +122,6 @@ module adc_sampler #(
 
   assign sample = r_sample;
   assign channel = r_channel;
-  assign sample_valid = (STATE == s_ADC_FRAME_LOOP && adc_done) ? 1'b1 : 1'b0;
+  assign sample_valid = r_sample_valid; // (STATE == s_ADC_FRAME_LOOP && adc_done) ? 1'b1 : 1'b0;
 
 endmodule

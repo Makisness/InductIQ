@@ -1,6 +1,7 @@
 module lia_core (
     input  logic clk_i,
     input  logic rst_i,
+    input  logic start_i,
 
     input  logic channel_sample_valid_i,
 
@@ -25,6 +26,7 @@ logic signed [PRODUCT_W-1:0] mixed_i_q;
 logic signed [PRODUCT_W-1:0] mixed_q_q;
 
 logic mixed_valid_q;
+logic active_q;
 
 logic signed [ACCUM_W-1:0] accum_i_q;
 logic signed [ACCUM_W-1:0] accum_q_q;
@@ -50,20 +52,37 @@ always_ff @(posedge clk_i) begin
         i_o           <= '0;
         q_o           <= '0;
         done_o        <= 1'b0;
-    end
-    else begin
-        // Default: done is a pulse.
-        done_o <= 1'b0;
 
-        // Stage 1: multiply.
+        active_q      <= 1'b0;
+    end
+
+    else if (start_i) begin
+        mixed_i_q     <= '0;
+        mixed_q_q     <= '0;
+        mixed_valid_q <= 1'b0;
+
+        accum_i_q     <= '0;
+        accum_q_q     <= '0;
+        counter_q     <= '0;
+
+        i_o           <= '0;
+        q_o           <= '0;
+        done_o        <= 1'b0;
+
+        active_q      <= 1'b1;
+    end
+
+    else if (active_q) begin
+
+        // Stage 1: multiply
         mixed_valid_q <= channel_sample_valid_i;
 
         if (channel_sample_valid_i) begin
             mixed_i_q <= sample_i * cosine_i;
-            mixed_q_q <= -(sample_i * sine_i);
+            mixed_q_q <= sample_i * -(sine_i);
         end
 
-        // Stage 2: accumulate previous cycle's product.
+        // Stage 2: accumulate previous product
         if (mixed_valid_q) begin
             accum_i_q <= accum_i_next;
             accum_q_q <= accum_q_next;
@@ -77,12 +96,17 @@ always_ff @(posedge clk_i) begin
                 accum_i_q <= '0;
                 accum_q_q <= '0;
 
-                done_o <= 1'b1;
+                active_q <= 1'b0;
+                done_o   <= 1'b1;
             end
             else begin
                 counter_q <= counter_q + 1'b1;
             end
         end
+    end
+
+    else begin
+        mixed_valid_q <= 1'b0;
     end
 end
 
