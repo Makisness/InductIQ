@@ -66,6 +66,9 @@ logic host_response;
 logic host_response_dv;
 
 logic rst_sys;
+logic rst;
+logic rst_cmd;
+assign rst_sys = rst || rst_cmd;
 
 logic [PACKET_W-1:0] response_packet;
 logic response_packet_dv;
@@ -117,7 +120,7 @@ pll_lock_rst rst_manager (
     .clk_i       (clk_80mhz),
     .ext_rst_n_i (ext_rst_db_n),
     .pll_locked_i(pll_locked),
-    .rst_sys_o   (rst_sys)
+    .rst_sys_o   (rst)
 );
 
 debouncer #(
@@ -262,6 +265,15 @@ host_response_observer #(
     .host_response_o(host_response),
     .host_response_dv_o(host_response_dv)
 );
+
+rst_observer #(
+    .PACKET_LEN(PACKET_LEN)
+) rst_observer_instance (
+    .clk_i(clk_80mhz),
+    .packet_i(validated_packet),
+    .packet_valid_i(validated_packet_dv),
+    .rst_o(rst_cmd)
+);
 //-----------------------------------
 
 //Sweep Transaction -------------------------------
@@ -370,7 +382,6 @@ packet_byte_serializer #(
 assign fifos_empty = response_fifo_empty && measurement_fifo_empty;
 assign complete = !uart_tx_busy && fifos_empty && sweep_done;
 assign led[0] = complete;
-assign led[7:1] = '0;
-
+assign led[7:1] = 7'(rx_byte);
 
 endmodule

@@ -9,10 +9,11 @@ module pll_25_to_80 (
     output wire clk_80mhz,  // 80 MHz, 0 deg
     output wire locked
 );
-    timeunit 1ns;
-    timeprecision 1ps;
+
 
 `ifdef INDUCTIQ_SIM
+    timeunit 1ns;
+    timeprecision 1ps;
 
     logic clk_80mhz_sim;
     logic locked_sim;

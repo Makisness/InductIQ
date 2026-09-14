@@ -124,6 +124,14 @@ always @(posedge dut.crc_pass_dv) begin
     );
 end
 
+always @(posedge dut.crc_pass_dv) begin
+    $display(
+        "[%0t] requires_ack: %b",
+        $time,
+        dut.requires_ack
+    );
+end
+
 always @(posedge dut.response_dv) begin
     $display(
         "[%0t] Response: %p",
@@ -439,6 +447,16 @@ always @(posedge dut.clk_80mhz) begin
         );
     end
 end
+
+
+    always @(posedge dut.sweep_executor.lia_coil.channel_sample_valid_i) begin
+        $display(
+            "sample=%d  cos=%d  sin=%d",
+            dut.sweep_executor.lia_coil.sample_i,
+            dut.sweep_executor.lia_coil.cosine_i,
+            dut.sweep_executor.lia_coil.sine_i
+        );
+    end
 
 
 

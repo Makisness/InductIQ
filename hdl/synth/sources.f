@@ -33,11 +33,13 @@
 ../rtl/system/rx_packet_gate.sv
 ../rtl/system/stop_wait.sv
 ../rtl/system/sweep_config_observer.sv
+../rtl/system/rst_observer.sv
 
 ../rtl/uart/peek_pop.sv
 ../rtl/uart/uart_rx.v
 ../rtl/uart/uart_transceiver.sv
 ../rtl/uart/uart_tx.v
+../rtl/uart/uart_loopback.sv
 
 ../rtl/utils/crc_checker.sv
 ../rtl/utils/debouncer.v

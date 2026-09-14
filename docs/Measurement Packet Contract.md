@@ -27,12 +27,12 @@ Byte 19: CRC-16 high
 0x10 = ACK  
 0x11 = NACK  
 0x12 = ERROR
+0xff = RST
 
-### Byte 17 - Flags
+### Byte 4 - Flags
 bit 0 = first packet in sweep  
 bit 1 = last packet in sweep  
-bit 2 = requires_ack - (tells the recipient if this packet requires an ack response) 
-bit 3-7 = reserved
+bit 2-7 = reserved
 ### Byte 3 - adc_channel
 
 
@@ -47,3 +47,5 @@ bit 5 = reserved
 bit 6 = reserved  
 bit 7 = reserved
 
+### byte 17 - Flags
+bit 2 = requires_ack

@@ -30,6 +30,8 @@ logic [7:0] status;
 logic [7:0] reserved;
 logic [((PACKET_LEN-2)*8)-1:0] measurement_packet_data;
 logic [7:0] flags;
+logic [7:0] requires_ack;
+assign requires_ack = 8'b00100000;
 inductiq_types_pkg::measurement_t measurement_q;
 
 always_ff @(posedge clk_i) begin
@@ -70,8 +72,8 @@ assign flags = {measurement_q.is_first_measurement,measurement_q.is_final_measur
 
 assign measurement_packet_data = {
     PACKET_TYPE,
-    measurement_q.frequency_idx,
     measurement_q.frequency_khz,
+    measurement_q.frequency_idx,
     measurement_q.adc_channel,
     flags,
     status,
@@ -80,7 +82,7 @@ assign measurement_packet_data = {
     measurement_q.i,
     measurement_q.q,
     reserved,
-    reserved
+    requires_ack
 };
 
 assign measurement_packet_o = {measurement_packet_data,crc16};
@@ -97,7 +99,7 @@ assign measurement_packet_dv_o = crc16_dv;
 //16'b0 - reserved
 //measurement_I
 //measurement_Q
-//16'b0 - reserved
+//16'b0 - bit 2 - requires ack
 //crc16
 ///-----------------------
 
