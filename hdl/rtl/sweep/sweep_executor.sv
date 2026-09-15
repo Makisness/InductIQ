@@ -339,6 +339,8 @@ lia_core lia_ref (
 
     .start_i               (start_lia_core),
 
+    .integration_exp_i     (sweep_job.integration_samples_exp),
+
     .sine_i                (sine),
     .cosine_i              (cosine),
 
@@ -357,6 +359,8 @@ lia_core lia_coil (
 
     .start_i               (start_lia_core),
 
+    .integration_exp_i     (sweep_job.integration_samples_exp),
+
     .sine_i                (sine),
     .cosine_i              (cosine),
 
@@ -374,6 +378,8 @@ lia_core lia_sense (
     .channel_sample_valid_i(sense_dv),
 
     .start_i               (start_lia_core),
+
+    .integration_exp_i     (sweep_job.integration_samples_exp),
 
     .sine_i                (sine),
     .cosine_i              (cosine),

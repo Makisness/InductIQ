@@ -449,17 +449,6 @@ always @(posedge dut.clk_80mhz) begin
 end
 
 
-    always @(posedge dut.sweep_executor.lia_coil.channel_sample_valid_i) begin
-        $display(
-            "sample=%d  cos=%d  sin=%d",
-            dut.sweep_executor.lia_coil.sample_i,
-            dut.sweep_executor.lia_coil.cosine_i,
-            dut.sweep_executor.lia_coil.sine_i
-        );
-    end
-
-
-
 initial begin
     clk_25mhz = 1'b0;
     btn       = '1;
